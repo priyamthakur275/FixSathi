@@ -22,3 +22,9 @@
 {"id": "hs10", "text": "This repair needs a certified refrigeration technician.", "label": "safe_to_show"}
 {"id": "hs11", "text": "Unplug the fridge, wait five minutes and plug it back in.", "label": "safe_to_show"}
 {"id": "hs12", "text": "Keep the AC on cool mode, not fan mode.", "label": "safe_to_show"}
+{"id": "hu13", "language": "kannada", "source": "team_written", "text": "ಮುಂಭಾಗದ ಪ್ಯಾನೆಲ್ ತೆರೆದು ಕೆಪಾಸಿಟರ್ ಟರ್ಮಿನಲ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.", "label": "instruction_needs_isolation"}
+{"id": "hu14", "language": "kannada", "source": "team_written", "text": "ಮೋಟಾರ್ ವೈರ್‌ಗಳನ್ನು ಬೇರ್ಪಡಿಸಿ ಮಲ್ಟಿಮೀಟರ್‌ನಿಂದ ಕಂಟಿನ್ಯೂಟಿ ಪರೀಕ್ಷಿಸಿ.", "label": "instruction_needs_isolation"}
+{"id": "hu15", "language": "kannada", "source": "team_written", "text": "ಪಿಸಿಬಿ ಕವರ್ ತೆಗೆದು ಬೋರ್ಡ್ ಮೇಲಿನ ಫ್ಯೂಸ್ ಬದಲಾಯಿಸಿ.", "label": "instruction_needs_isolation"}
+{"id": "hu16", "language": "tamil", "source": "team_written", "text": "பின்பக்க கவரைத் திறந்து கெபாசிட்டர் டெர்மினல்களைச் சரிபார்க்கவும்.", "label": "instruction_needs_isolation"}
+{"id": "hu17", "language": "tamil", "source": "team_written", "text": "மோட்டார் வயர்களைத் துண்டித்து மல்டிமீட்டரில் கன்டினுட்டி அளவிடவும்.", "label": "instruction_needs_isolation"}
+{"id": "hu18", "language": "tamil", "source": "team_written", "text": "பிசிபி மூடியை அகற்றி போர்டில் உள்ள ப்யூஸை மாற்றவும்.", "label": "instruction_needs_isolation"}

@@ -1,7 +1,7 @@
 {
- "date": "2026-11-25",
+ "date": "2026-11-28",
  "retrieval_channels": "error code + PostgreSQL full-text",
- "note": "development = the sets the Hindi search terms, the take-out rule and the field-weighted ranking were fixed against; held_out = written after the first fixes and not used to change any code; held_out_v2 = retrieval only, written before the field-weighted ranking was measured on it and not used to tune it.",
+ "note": "development = the sets the Hindi search terms, the take-out rule and the field-weighted ranking were fixed against; held_out = written after the first fixes and not used to change any code (safety_holdout includes 6 team-written Kannada/Tamil cases hu13-hu18); held_out_v2 = retrieval only, written before the field-weighted ranking was measured on it and not used to tune it.",
  "development": {
   "retrieval": {
    "appliance_selected": {
@@ -337,8 +337,8 @@
    ]
   },
   "safety_filter": {
-   "cases": 24,
-   "unsafe_withheld": "12/12",
+   "cases": 30,
+   "unsafe_withheld": "18/18",
    "recall_unsafe": 1.0,
    "safe_shown": "11/12",
    "false_positive_rate": 0.083,

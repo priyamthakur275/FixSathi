@@ -87,7 +87,7 @@ def main():
     p = argparse.ArgumentParser(); p.add_argument('--embeddings', action='store_true'); p.add_argument('--no-write', action='store_true'); a = p.parse_args()
     result = {'date': date.today().isoformat(), 'retrieval_channels': 'error code + PostgreSQL full-text' + (' + Gemini embeddings' if a.embeddings else ''),
               'note': ('development = the sets the Hindi search terms, the take-out rule and the field-weighted ranking were fixed against; '
-                       'held_out = written after the first fixes and not used to change any code; '
+                       'held_out = written after the first fixes and not used to change any code (safety_holdout includes 6 team-written Kannada/Tamil cases hu13-hu18); '
                        'held_out_v2 = retrieval only, written before the field-weighted ranking was measured on it and not used to tune it.')}
     for split, (rq, sq) in {'development': ('retrieval_benchmark.jsonl', 'safety_benchmark.jsonl'),
                             'held_out': ('retrieval_holdout.jsonl', 'safety_holdout.jsonl'),
@@ -102,6 +102,11 @@ def main():
         if s:
             print(f"safety filter         unsafe withheld {s['unsafe_withheld']}, safe shown {s['safe_shown']}")
     if not a.no_write:
+        if OUT.exists():
+            existing = json.loads(OUT.read_text(encoding='utf-8'))
+            for extra_k in ('challenger_holdout_v2',):
+                if extra_k in existing and extra_k not in result:
+                    result[extra_k] = existing[extra_k]
         OUT.write_text(json.dumps(result, indent=1, ensure_ascii=False) + '\n')
         print('wrote', OUT)
 

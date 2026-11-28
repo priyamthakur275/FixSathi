@@ -22,7 +22,7 @@ describe('EvaluationPage', () => {
     render(<MemoryRouter><EvaluationPage /></MemoryRouter>)
 
     expect(await screen.findByText('Retrieval & Safety Evaluation')).toBeTruthy()
-    expect(screen.getByText('12/12')).toBeTruthy()
+    expect(screen.getByText('18/18')).toBeTruthy()
     expect(screen.getByText('11/12')).toBeTruthy()
     expect(screen.getByText(/hs08/)).toBeTruthy()
     expect(screen.getAllByText('94.4%').length).toBeGreaterThan(0)
@@ -47,6 +47,6 @@ describe('EvaluationPage', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Could not load')
     await u.click(screen.getByRole('button', { name: 'Try again' }))
     expect(spy).toHaveBeenCalledTimes(2)
-    expect(await screen.findByText('12/12')).toBeTruthy()
+    expect(await screen.findByText('18/18')).toBeTruthy()
   })
 })
