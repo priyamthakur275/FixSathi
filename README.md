@@ -213,9 +213,9 @@ cd ../frontend && npm test && npm run build && npm run lint
 - **Model availability & language script quirks.** `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-hydrogen`, and `gemini-decision-1` are not relied on (see [docs/MODEL_USAGE.md](docs/MODEL_USAGE.md)), and Devanagari Hindi prompts can occasionally receive a Roman Hinglish reply depending on model output. Safety screening reads English, Hinglish and Devanagari Hindi; text in other scripts (Kannada, Tamil...) is treated as power-sensitive and withheld while the power is locked, and for those languages the AI answers in English until isolation is recorded.
 - **No live-testing mode, by design.** Some checks (running current with a clamp meter, PCB voltages) need the supply on. FixSaathi does not guide work on live circuits; it tells the technician what the reading should be checked against and leaves live work to their training and judgement.
 
-## Team
+## Author
 
-Built by **Prerana P Jois** and **Priyam Thakur** (Team Tensor Trailblazers, BMS College of Engineering, Bengaluru) for the Google Startup Buildathon India 2026, where the project reached the end of Round 2. The live Gemini integration, Google Cloud Run deployment, Render mirror, and UI polish were prototyped with **Antigravity**.
+Built by **Priyam Thakur** (BMS College of Engineering, Bengaluru) for Gemini 4 Sprints Bangalore 2026. An earlier version was shortlisted at the Google Startup Buildathon India 2026. The live Gemini integration, Google Cloud Run deployment, Render mirror, and UI polish were prototyped with **Antigravity**.
 
 ## Data and licence
 

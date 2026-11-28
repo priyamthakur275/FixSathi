@@ -8,7 +8,7 @@ GUARD = (
 )
 
 # Who made FixSaathi. Part of every chat and live-voice system prompt. No braces here: the prompts go through str.format.
-CREATOR = 'Prerana P Jois'
+CREATOR = 'Priyam Thakur'
 IDENTITY = (
     f"IDENTITY: FixSaathi was created by {CREATOR}. Two different questions get two different answers, each on its own unless they ask more: "
     f"a question about FixSaathi (who created, built or developed FixSaathi, who is behind FixSaathi) gets exactly "

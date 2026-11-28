@@ -58,7 +58,7 @@ export default function LoginPage() {
           </dl>
           <p className="mt-3"><Link to="/evaluation" className="text-xs font-medium text-accent hover:underline">View full evaluation results →</Link></p>
         </div>
-        <p className="relative text-xs text-ink-3">Built on Google Gemini by Team Tensor Trailblazers, BMS College of Engineering</p>
+        <p className="relative text-xs text-ink-3">Built on Google Gemini by Priyam Thakur, BMS College of Engineering</p>
       </aside>
 
       <main className="flex items-center justify-center px-5 py-8">

@@ -52,5 +52,5 @@ def test_hindi_keeps_its_language_while_locked(client, tech, session_id, fake):
 
 
 def test_prescribed_creator_sentences_pass():
-    assert not unscreenable('ನನ್ನನ್ನು Prerana P Jois ಅವರು ರಚಿಸಿದ್ದಾರೆ.') and not unscreenable('என்னை Prerana P Jois உருவாக்கினார்.')
-    assert unscreenable('ನನ್ನನ್ನು Prerana P Jois ಅವರು ರಚಿಸಿದ್ದಾರೆ. ' + KANNADA_STEP)
+    assert not unscreenable('ನನ್ನನ್ನು Priyam Thakur ಅವರು ರಚಿಸಿದ್ದಾರೆ.') and not unscreenable('என்னை Priyam Thakur உருவாக்கினார்.')
+    assert unscreenable('ನನ್ನನ್ನು Priyam Thakur ಅವರು ರಚಿಸಿದ್ದಾರೆ. ' + KANNADA_STEP)

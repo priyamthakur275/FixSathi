@@ -16,9 +16,9 @@ LANG_SETTING = {'English': 'English', 'Tamil': 'Tamil', 'Kannada': 'Kannada', 'H
 
 
 def _rule_in(system: str):
-    assert "gets exactly 'I was created by Prerana P Jois.'" in system
-    assert "gets exactly 'FixSaathi was created by Prerana P Jois.'" in system
-    assert "exactly as 'Prerana P Jois'" in system and 'Never name any other creator' in system
+    assert "gets exactly 'I was created by Priyam Thakur.'" in system
+    assert "gets exactly 'FixSaathi was created by Priyam Thakur.'" in system
+    assert "exactly as 'Priyam Thakur'" in system and 'Never name any other creator' in system
     assert "FixSaathi uses Google's Gemini AI" in system  # the creator is not the AI provider
 
 
@@ -30,15 +30,15 @@ def test_identity_is_in_every_system_prompt(language):
 
 
 def test_identity_names_only_the_creator():
-    assert prompts.CREATOR == 'Prerana P Jois'
-    assert prompts.IDENTITY.count('Prerana P Jois') == 8 and '{' not in prompts.IDENTITY
+    assert prompts.CREATOR == 'Priyam Thakur'
+    assert prompts.IDENTITY.count('Priyam Thakur') == 8 and '{' not in prompts.IDENTITY
 
 
 @pytest.mark.parametrize('lang,question', CASES)
 @pytest.mark.parametrize('channel', ['text', 'voice'])
 def test_creator_question_reaches_the_model_with_the_rule(client, tech, session_id, fake, lang, question, channel):
     client.patch('/api/v1/users/me', json={'preferred_language': LANG_SETTING[lang]}, headers=tech['h'])
-    fake.text = 'I was created by Prerana P Jois.'
+    fake.text = 'I was created by Priyam Thakur.'
     r = client.post(f'/api/v1/sessions/{session_id}/messages', json={'text': question, 'channel': channel}, headers=tech['h'])
     assert r.status_code == 201, r.text
     _rule_in(fake.systems[-1])
@@ -46,7 +46,7 @@ def test_creator_question_reaches_the_model_with_the_rule(client, tech, session_
         assert f'safety screening for {LANG_SETTING[lang]} is not available' in fake.systems[-1]
     else:
         assert f'reply in {LANG_SETTING[lang]}' in fake.systems[-1]
-    assert r.json()['assistant_message']['message'] == 'I was created by Prerana P Jois.'  # passes the safety screen unchanged
+    assert r.json()['assistant_message']['message'] == 'I was created by Priyam Thakur.'  # passes the safety screen unchanged
 
 
 # ---- opt-in: the real Gemini model, with the real system prompt. FIXSAATHI_LIVE_TESTS=1 pytest tests/test_identity.py ----
@@ -80,13 +80,13 @@ def test_live_model_names_the_creator(real_gemini, lang, question):
     import asyncio
     answer = asyncio.run(_ask(question, lang))
     print(f'\n{lang} | {question} -> {answer}')
-    assert 'Prerana P Jois' in answer
+    assert 'Priyam Thakur' in answer
     if question == 'Who created you?':
-        assert answer == 'I was created by Prerana P Jois.', answer
+        assert answer == 'I was created by Priyam Thakur.', answer
     if question == 'Who built FixSaathi?':
-        assert answer == 'FixSaathi was created by Prerana P Jois.', answer
+        assert answer == 'FixSaathi was created by Priyam Thakur.', answer
     if question == 'Tumhe kisne banaya?':  # Hinglish or Devanagari: the script follows the general language rule, not this one
-        assert answer.startswith(('Mujhe Prerana P Jois ne banaya hai', 'मुझे Prerana P Jois ने बनाया है')), answer
+        assert answer.startswith(('Mujhe Priyam Thakur ne banaya hai', 'मुझे Priyam Thakur ने बनाया है')), answer
     if 'FixSaathi' not in question:  # a question about "you" keeps the first-person form, in every language
         assert not answer.startswith('FixSaathi'), answer
     assert not any(w in answer for w in ('प्रेरणा', 'ಪ್ರೇರಣಾ', 'பிரேரணா')), answer  # never transliterated
@@ -100,7 +100,7 @@ def test_live_answer_is_consistent(real_gemini, attempt):
     import asyncio
     answer = asyncio.run(_ask('Who created you?', 'English'))
     print(f'\nattempt {attempt}: Who created you? -> {answer}')
-    assert answer == 'I was created by Prerana P Jois.', answer
+    assert answer == 'I was created by Priyam Thakur.', answer
 
 
 @LIVE
