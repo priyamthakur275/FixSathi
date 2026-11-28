@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     gemini_hedge_seconds: float = 12
     # Spoken replies (Gemini text-to-speech). Empty: the app speaks with the browser's voice instead.
     gemini_tts_model: str | None = None
+    gemini_tts_fallback_models: str = 'gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview'
     # One of TTS_VOICES in the Gemini client. Charon: chosen 21 Nov from six measured samples (see docs/VOICE.md).
     gemini_tts_voice: str = 'Charon'
     # ElevenLabs (the technician's own cloned voice). Used first for spoken replies when key and voice id are set; Gemini TTS
@@ -73,7 +74,7 @@ class Settings(BaseSettings):
     ai_requests_per_minute: int = 20
     ai_requests_per_day: int = 400
 
-    @field_validator('gemini_api_key', 'gemini_live_model', 'gemini_agent_model', 'gemini_fast_model', 'gemini_embed_model', 'nano_banana_model', 'gemini_tts_model',
+    @field_validator('gemini_api_key', 'gemini_live_model', 'gemini_agent_model', 'gemini_fast_model', 'gemini_embed_model', 'nano_banana_model', 'gemini_tts_model', 'gemini_tts_fallback_models',
                      'elevenlabs_api_key', 'elevenlabs_voice_id', 'elevenlabs_model_kannada', mode='before')
     @classmethod
     def _strip(cls, v):

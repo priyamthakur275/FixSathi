@@ -369,7 +369,7 @@ async def run_smoke(base_url: str | None, image_path: Path) -> int:
                 try:
                     tts_res = await client.get(f'/api/v1/sessions/{sid}/messages/{msg2_id}/speech', headers=headers, timeout=45.0)
                     if tts_res.status_code == 200 and tts_res.headers.get('content-type', '').startswith('audio/'):
-                        _step('(f1) Optional Gemini TTS', True, f"HTTP 200, {tts_res.headers.get('content-type')}, {len(tts_res.content)} bytes")
+                        _step('(f1) Optional Gemini TTS', True, f"HTTP 200, {tts_res.headers.get('content-type')}, {len(tts_res.content)} bytes, model={tts_res.headers.get('x-voice-model')}")
                     elif tts_res.status_code in (403, 404, 429, 503):
                         _skip('(f1) Optional Gemini TTS', f'HTTP {tts_res.status_code} (key/quota/provider unavailable)')
                     else:

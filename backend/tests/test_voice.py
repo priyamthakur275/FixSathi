@@ -45,6 +45,7 @@ def test_speech_endpoint_returns_wav_and_caches(client, tech, session_id, fake):
     url = f'/api/v1/sessions/{session_id}/messages/{mid}/speech'
     r = client.get(url, headers=tech['h'])
     assert r.status_code == 200 and r.headers['content-type'] == 'audio/wav' and r.content[:4] == b'RIFF' and r.headers['x-voice'] == 'Charon'
+    assert r.headers['x-voice-model'] == 'fake-tts'
     client.get(url, headers=tech['h'])
     assert sum(1 for c in fake.calls if c[0] == 'tts') == 1  # second play served from the cache
     r = client.get(url + '?voice=Kore', headers=tech['h'])
@@ -101,7 +102,7 @@ def test_tts_model_cooling_down_is_not_called(monkeypatch):
     import time
     from app.config import get_settings
     s = get_settings()
-    monkeypatch.setattr(s, 'gemini_api_key', 'test'); monkeypatch.setattr(s, 'gemini_tts_model', 'tts-m')
+    monkeypatch.setattr(s, 'gemini_api_key', 'test'); monkeypatch.setattr(s, 'gemini_tts_model', 'tts-m'); monkeypatch.setattr(s, 'gemini_tts_fallback_models', '')
     called = []
 
     class Models:
@@ -178,7 +179,7 @@ def test_tts_empty_audio_is_retried_once(monkeypatch):
     """22 Nov: the preview TTS model sometimes answers STOP without audio; the identical request then succeeds."""
     from app.config import get_settings
     s = get_settings()
-    monkeypatch.setattr(s, 'gemini_api_key', 'test'); monkeypatch.setattr(s, 'gemini_tts_model', 'tts-m')
+    monkeypatch.setattr(s, 'gemini_api_key', 'test'); monkeypatch.setattr(s, 'gemini_tts_model', 'tts-m'); monkeypatch.setattr(s, 'gemini_tts_fallback_models', '')
     calls = []
 
     class Part:
@@ -204,3 +205,86 @@ def test_tts_empty_audio_is_retried_once(monkeypatch):
     with pytest.raises(Exception) as e:
         asyncio.run(g.speech('x', 'Charon'))
     assert e.value.code == 'AI_EMPTY' and len(calls) == 2  # retried once, then the app falls back to the device voice
+
+
+def test_tts_fallback_chain_stops_at_first_success_and_records_header(client, tech, session_id, monkeypatch):
+    from google.genai.errors import APIError
+    from app.config import get_settings
+    from tests.fakes import FakeGemini
+
+    f = FakeGemini(); gclient.set_gemini(f)
+    mid = _send(client, tech, session_id, 'fan slow')['assistant_message']['id']
+
+    s = get_settings()
+    monkeypatch.setattr(s, 'gemini_api_key', 'test')
+    monkeypatch.setattr(s, 'gemini_tts_model', 'gemini-3.8-flash-tts')
+    monkeypatch.setattr(s, 'gemini_tts_fallback_models', 'gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview')
+    gclient.COOLDOWN.clear(); gclient.CONSECUTIVE_FAILURES.clear()
+
+    seen_models = []
+
+    class Part:
+        inline_data = type('D', (), {'mime_type': 'audio/L16;codec=pcm;rate=24000', 'data': b'\x01\x02\x03\x04'})()
+
+    class Models:
+        async def generate_content(self, model, contents, config):
+            seen_models.append(model)
+            if model == 'gemini-3.8-flash-tts':
+                raise APIError(429, {'error': {'code': 429, 'message': 'daily limit', 'status': 'RESOURCE_EXHAUSTED'}}, None)
+            return type('R', (), {'candidates': [type('Cn', (), {'content': type('Ct', (), {'parts': [Part()]})(), 'finish_reason': 'STOP'})()], 'usage_metadata': None})()
+
+    g = gclient.GeminiClient(client=type('C', (), {'aio': type('A', (), {'models': Models()})()})())
+    gclient.set_gemini(g)
+    try:
+        r = client.get(f'/api/v1/sessions/{session_id}/messages/{mid}/speech', headers=tech['h'])
+        assert r.status_code == 200
+        assert r.headers['x-voice'] == 'Charon'
+        assert r.headers['x-voice-model'] == 'gemini-3.8-flash-lite-tts'
+        assert seen_models == ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts']  # third model not called
+    finally:
+        gclient.COOLDOWN.clear(); gclient.CONSECUTIVE_FAILURES.clear()
+
+
+def test_tts_fallback_chain_reaches_third_model_and_errors_when_all_fail(client, tech, session_id, monkeypatch):
+    from google.genai.errors import APIError
+    from app.config import get_settings
+    from tests.fakes import FakeGemini
+
+    f = FakeGemini(); gclient.set_gemini(f)
+    m1 = _send(client, tech, session_id, 'fan slow 1')['assistant_message']['id']
+    m2 = _send(client, tech, session_id, 'fan slow 2')['assistant_message']['id']
+
+    s = get_settings()
+    monkeypatch.setattr(s, 'gemini_api_key', 'test')
+    monkeypatch.setattr(s, 'gemini_tts_model', 'gemini-3.8-flash-tts')
+    monkeypatch.setattr(s, 'gemini_tts_fallback_models', 'gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview')
+    gclient.COOLDOWN.clear(); gclient.CONSECUTIVE_FAILURES.clear()
+
+    seen_models = []
+
+    class Part:
+        inline_data = type('D', (), {'mime_type': 'audio/L16;codec=pcm;rate=24000', 'data': b'\x01\x02'})()
+
+    class Models:
+        async def generate_content(self, model, contents, config):
+            seen_models.append(model)
+            if model in ('gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'):
+                raise APIError(503, {'error': {'code': 503, 'message': 'busy', 'status': 'UNAVAILABLE'}}, None)
+            if fail_all:
+                raise APIError(503, {'error': {'code': 503, 'message': 'busy', 'status': 'UNAVAILABLE'}}, None)
+            return type('R', (), {'candidates': [type('Cn', (), {'content': type('Ct', (), {'parts': [Part()]})(), 'finish_reason': 'STOP'})()], 'usage_metadata': None})()
+
+    fail_all = False
+    g = gclient.GeminiClient(client=type('C', (), {'aio': type('A', (), {'models': Models()})()})())
+    gclient.set_gemini(g)
+    try:
+        r1 = client.get(f'/api/v1/sessions/{session_id}/messages/{m1}/speech', headers=tech['h'])
+        assert r1.status_code == 200
+        assert r1.headers['x-voice-model'] == 'gemini-3.1-flash-tts-preview'
+        assert seen_models == ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview']
+
+        fail_all = True
+        r2 = client.get(f'/api/v1/sessions/{session_id}/messages/{m2}/speech', headers=tech['h'])
+        assert r2.status_code == 503  # client falls back cleanly to browser device voice
+    finally:
+        gclient.COOLDOWN.clear(); gclient.CONSECUTIVE_FAILURES.clear()

@@ -313,8 +313,8 @@ async def message_speech(session_id: uuid.UUID, message_id: uuid.UUID, voice: st
         raise NotFound('Message not found.')
     if voice != 'device':
         check_ai_quota(u.id)
-    data, media_type, v = await voice_svc.speak(m, voice, strict=strict)
-    return Response(data, media_type=media_type, headers={'Cache-Control': 'private, max-age=86400', 'X-Voice': v, 'X-Voice-Provider': voice_svc.provider_of(v)})
+    data, media_type, v, model_used = await voice_svc.speak(m, voice, strict=strict)
+    return Response(data, media_type=media_type, headers={'Cache-Control': 'private, max-age=86400', 'X-Voice': v, 'X-Voice-Provider': voice_svc.provider_of(v), 'X-Voice-Model': model_used})
 
 
 @router.get('/voice/status')

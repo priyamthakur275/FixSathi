@@ -124,27 +124,53 @@ class GeminiClient:
         return self._beta
 
     async def speech(self, text: str, voice: str, direction: str | None = None) -> tuple[bytes, CallResult]:
-        """Speaks text with a prebuilt Gemini voice. Returns 16-bit mono PCM at TTS_SAMPLE_RATE. While the model is cooling down
-        (e.g. the free tier's daily TTS limit) this raises at once instead of spending another request."""
-        model = self.model('tts')
+        """Speaks text with a prebuilt Gemini voice using the primary TTS model then configured fallbacks.
+        Returns 16-bit mono PCM at TTS_SAMPLE_RATE. While a model is cooling down (e.g. free tier daily limit) it is
+        skipped at once so fallbacks or the device voice handle the request cleanly."""
+        s = get_settings()
+        first = self.model('tts')
         if voice not in TTS_VOICES:
             raise AppError(f'Unknown voice "{voice}".', code='VOICE_NOT_SUPPORTED', details={'voices': list(TTS_VOICES)})
-        until = COOLDOWN.get(model, 0)
-        if until > time.time():
-            raise AIUnavailable('The natural voice has reached its limit for now.', code='QUOTA_EXCEEDED', details={'model': model, 'retry_after_s': int(until - time.time())})
+        extra = [m.strip() for m in (s.gemini_tts_fallback_models or '').split(',') if m.strip() and m.strip() != first]
+        candidates = [first] + extra
+        active = [m for m in candidates if COOLDOWN.get(m, 0) <= time.time()]
+        if not active:
+            until = min(COOLDOWN[m] for m in candidates)
+            raise AIUnavailable('The natural voice has reached its limit for now.', code='QUOTA_EXCEEDED', details={'model': first, 'retry_after_s': max(0, int(until - time.time()))})
         cfg = types.GenerateContentConfig(response_modalities=['AUDIO'], speech_config=types.SpeechConfig(
             voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice))))
-        # The preview TTS model now and then answers STOP with no audio part (22 Nov: once in production, once locally; the
-        # identical request then succeeded). One retry covers it; a second empty answer lets the app use the device voice.
-        for attempt in range(2):
-            resp, meta = await self._call('tts', model, lambda: self.raw_beta.aio.models.generate_content(model=model, contents=f'{direction or TTS_STYLE}\n\n{text}', config=cfg))
-            cands = getattr(resp, 'candidates', None) or []
-            for c in cands:
-                for p in (getattr(getattr(c, 'content', None), 'parts', None) or []):
-                    d = getattr(p, 'inline_data', None)
-                    if d is not None and (d.mime_type or '').startswith('audio') and d.data:
-                        return d.data, meta
-            log(logger, 'tts_empty_audio', logging.WARNING, model=model, attempt=attempt, finish=str(getattr(cands[0], 'finish_reason', None)) if cands else 'NO_CANDIDATES')
+        # Try primary TTS model first, falling back through active alternates on quota / overload / transient empty audio.
+        last_err: Exception | None = None
+        for idx, model in enumerate(active):
+            last_resort = idx == len(active) - 1
+            for attempt in range(2):
+                try:
+                    resp, meta = await self._call(
+                        'tts',
+                        model,
+                        lambda m=model: self.raw_beta.aio.models.generate_content(model=m, contents=f'{direction or TTS_STYLE}\n\n{text}', config=cfg),
+                        last_resort=last_resort,
+                    )
+                except (AIError, AIUnavailable) as e:
+                    last_err = e
+                    if not last_resort and e.code in FAILOVER_CODES:
+                        log(logger, 'tts_fallback', logging.WARNING, wanted=model, reason=e.code, next_model=active[idx + 1])
+                        break
+                    raise
+                cands = getattr(resp, 'candidates', None) or []
+                for c in cands:
+                    for p in (getattr(getattr(c, 'content', None), 'parts', None) or []):
+                        d = getattr(p, 'inline_data', None)
+                        if d is not None and (d.mime_type or '').startswith('audio') and d.data:
+                            return d.data, meta
+                log(logger, 'tts_empty_audio', logging.WARNING, model=model, attempt=attempt, finish=str(getattr(cands[0], 'finish_reason', None)) if cands else 'NO_CANDIDATES')
+            if not last_resort:
+                if not isinstance(last_err, (AIError, AIUnavailable)):
+                    log(logger, 'tts_fallback', logging.WARNING, wanted=model, reason='AI_EMPTY', next_model=active[idx + 1])
+                last_err = None
+                continue
+        if last_err is not None:
+            raise last_err
         raise AIError('The voice model returned no audio.', code='AI_EMPTY', details={'op': 'tts'})
 
     @staticmethod

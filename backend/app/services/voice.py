@@ -13,7 +13,7 @@ from .pdf_report import _CITATION
 from .safety import LOCK_NOTE, LOCK_NOTE_VOICE, WITHHELD_MARK
 
 MAX_CHARS = 3000
-_CACHE: OrderedDict[tuple[str, str], tuple[bytes, str, str]] = OrderedDict()  # (message id, voice) -> audio. Replays cost nothing.
+_CACHE: OrderedDict[tuple[str, str], tuple[bytes, str, str, str]] = OrderedDict()  # (message id, voice) -> (audio, mime, voice, model). Replays cost nothing.
 _CACHE_SIZE = 40
 logger = logging.getLogger('voice')
 
@@ -109,19 +109,19 @@ def voice_name(requested: str | None) -> str:
     return v if v in TTS_VOICES else 'Charon'
 
 
-async def _gemini(text: str, v: str) -> tuple[bytes, str, str]:
-    pcm, _ = await get_gemini().speech(text, v, direction(text))
-    return wav(pcm), 'audio/wav', v
+async def _gemini(text: str, v: str) -> tuple[bytes, str, str, str]:
+    pcm, meta = await get_gemini().speech(text, v, direction(text))
+    return wav(pcm), 'audio/wav', v, meta.model
 
 
 def provider_of(voice_used: str) -> str:
     return 'elevenlabs' if voice_used == PERSONAL else 'gemini'
 
 
-async def speak(m: Conversation, voice: str | None, strict: bool = False) -> tuple[bytes, str, str]:
-    """(audio, media type, voice used). Personal voice first; if ElevenLabs fails, the Gemini voice; the app falls back to the
+async def speak(m: Conversation, voice: str | None, strict: bool = False) -> tuple[bytes, str, str, str]:
+    """(audio, media type, voice used, model used). Personal voice first; if ElevenLabs fails, the Gemini voice; the app falls back to the
     device voice when both fail. strict=True: no fallback, the ElevenLabs error is raised (used to verify the cloned voice).
-    Each (message, voice) is generated once and cached. Every answer logs which provider actually produced the audio."""
+    Each (message, voice) is generated once and cached. Every answer logs which provider and model actually produced the audio."""
     from ..core.exceptions import AppError
     from ..integrations import elevenlabs
     v = voice_name(voice)
@@ -131,16 +131,17 @@ async def speak(m: Conversation, voice: str | None, strict: bool = False) -> tup
     key = (str(m.id), v)
     if key in _CACHE:
         _CACHE.move_to_end(key)
-        log(logger, 'speech_provider', provider=provider_of(_CACHE[key][2]), voice=_CACHE[key][2], cached=True, message=str(m.id))
+        log(logger, 'speech_provider', provider=provider_of(_CACHE[key][2]), voice=_CACHE[key][2], model=_CACHE[key][3], cached=True, message=str(m.id))
         return _CACHE[key]
     text = spoken_text(m.message)
     if not text:
         raise AppError('This message has nothing to read aloud.', code='NOTHING_TO_SPEAK')
     if v == PERSONAL:
         try:
-            out = (await elevenlabs.synthesize(text, language_of(text)), elevenlabs.MEDIA_TYPE, PERSONAL)
+            el_model = elevenlabs.model_for(language_of(text))
+            out = (await elevenlabs.synthesize(text, language_of(text)), elevenlabs.MEDIA_TYPE, PERSONAL, el_model)
             log(logger, 'speech_provider', provider='elevenlabs', voice_id=get_settings().elevenlabs_voice_id,
-                model=elevenlabs.model_for(language_of(text)), language=language_of(text), message=str(m.id), bytes=len(out[0]))
+                model=el_model, language=language_of(text), message=str(m.id), bytes=len(out[0]))
         except AppError as e:
             http = (e.details or {}).get('provider_http')
             if strict or not get_settings().gemini_tts_model:
@@ -151,10 +152,10 @@ async def speak(m: Conversation, voice: str | None, strict: bool = False) -> tup
             log(logger, 'speech_fallback', logging.WARNING, wanted='elevenlabs', voice_id=get_settings().elevenlabs_voice_id, http=http, reason=e.code,
                 used='gemini', message=str(m.id))
             out = await _gemini(text, get_settings().gemini_tts_voice)  # keep a natural voice when ElevenLabs is unavailable
-            log(logger, 'speech_provider', provider='gemini', voice=out[2], fallback_from='elevenlabs', message=str(m.id))
+            log(logger, 'speech_provider', provider='gemini', voice=out[2], model=out[3], fallback_from='elevenlabs', message=str(m.id))
     else:
         out = await _gemini(text, v)
-        log(logger, 'speech_provider', provider='gemini', voice=out[2], message=str(m.id))
+        log(logger, 'speech_provider', provider='gemini', voice=out[2], model=out[3], message=str(m.id))
     _CACHE[(str(m.id), out[2])] = out
     if len(_CACHE) > _CACHE_SIZE:
         _CACHE.popitem(last=False)
