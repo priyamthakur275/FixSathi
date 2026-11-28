@@ -322,6 +322,7 @@ async def run_smoke(base_url: str | None, image_path: Path) -> int:
                     and rc_qr.status_code == 200
                     and rc_qr.headers.get('content-type', '').startswith('image/svg+xml')
                     and '<svg' in rc_qr.text
+                    and 'http://www.w3.org/2000/svg' in rc_qr.text
                 )
                 _step('(d2) Customer Safety Receipt + QR', rc_ok, f'token_len={len(tok)} pub={rc_pub.status_code} qr={rc_qr.status_code}')
                 if not rc_ok:

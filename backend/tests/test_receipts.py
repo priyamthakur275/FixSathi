@@ -38,7 +38,7 @@ def test_create_and_fetch_public_safety_receipt_with_qr_and_no_pii(client, tech,
     qr = client.get(f'/api/v1/receipts/{token}/qr')
     assert qr.status_code == 200
     assert qr.headers['content-type'].startswith('image/svg+xml')
-    assert '<svg' in qr.text
+    assert '<svg' in qr.text and 'http://www.w3.org/2000/svg' in qr.text
 
 
 def test_receipt_expiry_and_unknown_tokens(client, tech, session_id):

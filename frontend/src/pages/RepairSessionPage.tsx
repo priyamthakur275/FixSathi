@@ -136,6 +136,7 @@ export default function RepairSessionPage() {
   const visual = (x: RepairStep) => run(`vis-${x.id}`, async () => { const m = await repairService.stepVisual(id, x.id); setMedia(v => v.some(y => y.id === m.id) ? v : [...v, m]); setSteps(st => st.map(y => y.id === x.id ? { ...y, visual_media_id: m.id } : y)) })
   const identify = (m: MediaItem) => run(`id-${m.id}`, async () => setComp(await repairService.identify(id, m.id)))
   const readNameplate = (m: MediaItem) => run(`np-${m.id}`, async () => {
+    selectStage(0)
     const res = await repairService.readNameplate(id, m.id)
     setNameplateRes(res)
     if (res.status === 'ok') {
@@ -148,8 +149,10 @@ export default function RepairSessionPage() {
     setNameplateRes(res)
     await refreshSession()
     repairService.similar(id).then(setSimilar).catch(() => undefined)
+    selectStage(1)
   })
   const trySampleNameplate = () => run('np-sample', async () => {
+    selectStage(0)
     const blob = await fileService.sampleNameplate()
     const m = await fileService.upload(id, blob, 'upload', 'sample_nameplate.png')
     setMedia(x => [...x, m])

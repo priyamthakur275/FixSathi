@@ -1,5 +1,6 @@
 """Customer Safety Receipt: minimal, expiring, Hindi-first public receipt + QR SVG with zero customer PII."""
 from datetime import timedelta
+import io
 import re
 import secrets
 import uuid
@@ -166,5 +167,6 @@ def get_receipt_qr(token: str, request: Request, db: Session = Depends(get_db, s
         return JSONResponse(error_body('RECEIPT_EXPIRED', 'This safety receipt has expired.'), status_code=410)
     base = str(request.base_url).rstrip('/')
     target = f'{base}/receipt/{r.token}'
-    svg = segno.make(target, error='m').svg_inline(scale=5, border=2, dark='#0f172a', light='#ffffff')
-    return Response(content=svg, media_type='image/svg+xml', headers={'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex'})
+    buf = io.BytesIO()
+    segno.make(target, error='m').save(buf, kind='svg', xmldecl=False, scale=5, border=2, dark='#0f172a', light='#ffffff')
+    return Response(content=buf.getvalue(), media_type='image/svg+xml', headers={'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex'})
