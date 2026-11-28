@@ -4,14 +4,16 @@
 
 **An AI repair copilot for appliance technicians in India: grounded diagnosis, a safety lock enforced by the server, and voice in English, Hindi and Kannada.**
 
-[**Live app**](https://fixsaathi-vu9s.onrender.com) · [**Demo video (2:51)**](https://fixsaathi-vu9s.onrender.com/demo.mp4) · [API docs](https://fixsaathi-vu9s.onrender.com/docs) · [90s Demo Script](DEMO_SCRIPT.md) · [Model Usage](docs/MODEL_USAGE.md) · [Built During Hackathon](docs/BUILT_DURING_HACKATHON.md) · [Evaluation](docs/EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Cloud Run Deploy](DEPLOY_CLOUDRUN.md)
+[**Live app (Cloud Run)**](https://fixsaathi-915991223959.us-east4.run.app) · [**Public evaluation**](https://fixsaathi-915991223959.us-east4.run.app/evaluation) · [**Demo video (YouTube)**](YOUTUBE_LINK_HERE) · [Demo MP4 (2:51)](https://fixsaathi-915991223959.us-east4.run.app/demo.mp4) · [Permanent mirror (Render)](https://fixsaathi-vu9s.onrender.com) · [API docs](https://fixsaathi-915991223959.us-east4.run.app/docs) · [90s Demo Script](DEMO_SCRIPT.md) · [Model Usage](docs/MODEL_USAGE.md) · [Built During Hackathon](docs/BUILT_DURING_HACKATHON.md) · [Evaluation](docs/EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Cloud Run Deploy](DEPLOY_CLOUDRUN.md)
+
+> Hosted on **Google Cloud Run with Cloud SQL** using the Gemini 4 Sprints credits (`https://fixsaathi-915991223959.us-east4.run.app`), with a permanent mirror on **Render** (`https://fixsaathi-vu9s.onrender.com`).
 
 ![React](https://img.shields.io/badge/React_19-TypeScript-3178C6?logo=react&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-PostgreSQL-009688?logo=fastapi&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Google_Gemini-RAG_+_Live_voice-4285F4?logo=google&logoColor=white)
 [![CI](https://github.com/priyamthakur275/FixSathi/actions/workflows/ci.yml/badge.svg)](https://github.com/priyamthakur275/FixSathi/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-521-2ea44f)
-![Deploy](https://img.shields.io/badge/deployed_on-Render-46E3B7?logo=render&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-522-2ea44f)
+![Deploy](https://img.shields.io/badge/deployed_on-Cloud_Run-4285F4?logo=googlecloud&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 </div>
@@ -122,16 +124,16 @@ flowchart TD
 
 ## Built with Google (Proven Usage)
 
-Only models and services verified with real unmocked calls on `https://fixsaathi-vu9s.onrender.com` (3/3 consecutive `smoke_live.py` passes on 2026-11-28) are claimed below. During the hackathon sprint, FixSaathi was also temporarily deployed on **Google Cloud Run** and **Cloud SQL for PostgreSQL 16** (3x probe history in [docs/MODEL_USAGE.md](docs/MODEL_USAGE.md)).
+Only models and services verified with real unmocked calls on the primary live deployment (`https://fixsaathi-915991223959.us-east4.run.app`, hosted on Google Cloud Run with Cloud SQL using the Gemini 4 Sprints credits, 3/3 consecutive `smoke_live.py` passes on 2026-11-28) and the permanent Render mirror (`https://fixsaathi-vu9s.onrender.com`) are claimed below (full probe history in [docs/MODEL_USAGE.md](docs/MODEL_USAGE.md)).
 
 | Role | Proven Model / Service | Verified Live Behavior |
 |---|---|---|
-| Streamed chat (English, Devanagari Hindi, Hinglish) | `gemini-3.5-flash-lite` | Verified in 3/3 consecutive Render SSE smoke runs (`devanagari=True`, server-side safety lock enforced) |
-| Nameplate & error display Vision | `gemini-3.5-flash-lite` | Verified in 3/3 Render runs (`LG LS-Q18YNZA` + `CH38`, matched 5 KB records) |
-| Structured diagnosis | `gemini-3.5-flash-lite` | Verified in 3/3 Render runs (`2,458–3,699 ms`, 3 faults); provenance panel displays `model_identifier` and latency |
-| Real-time voice & video relay | `gemini-3.8-live` (`v1beta` WebSocket) | Verified live in 3/3 Render runs on `WS /api/v1/live/{id}` (`session_ready`, `transcription`, `audio_chunk`) |
-| Spoken replies & demo voiceover (TTS) | `gemini-3.8-flash-tts` (`v1beta`, `Charon`); demo narration via `gemini-3.8-flash-lite-tts` & `gemini-3.1-flash-tts-preview` | App `GET /speech` verified live in 3/3 Render runs (HTTP 200, `audio/wav`); demo narration switched to lite/preview after `gemini-3.8-flash-tts` hit its 10/day Free Tier cap |
-| Knowledge embeddings | `gemini-embedding-2` | Reported available on Render `/health`; configured for hybrid retrieval (`VECTOR_SEARCH_MODE=auto`) alongside PostgreSQL FTS |
+| Streamed chat (English, Devanagari Hindi, Hinglish) | `gemini-3.5-flash-lite` | Verified in 3/3 Cloud Run runs & Render runs (`devanagari=True`, server-side safety lock enforced) |
+| Nameplate & error display Vision | `gemini-3.5-flash-lite` | Verified in 3/3 Cloud Run runs & Render runs (`LG LS-Q18YNZA` + `CH38`, matched 5 KB records) |
+| Structured diagnosis & Red-Team Challenger | `gemini-3.5-flash-lite` | Verified in 3/3 Cloud Run runs (`2,022–2,560 ms`, 3 faults; Challenger `ok/True`, `594–636 ms`) & Render (`3,001 ms`; `962 ms`); provenance panel displays `model_identifier` and latency |
+| Real-time voice & video relay | `gemini-3.8-live` (`v1beta` WebSocket) | Verified live in 3/3 Cloud Run runs & Render runs on `WS /api/v1/live/{id}` (`session_ready`, `transcription`, `audio_chunk`) |
+| Spoken replies & demo voiceover (TTS) | `gemini-3.8-flash-tts` (`v1beta`, `Charon`); demo narration via `gemini-3.8-flash-lite-tts` & `gemini-3.1-flash-tts-preview` | App `GET /speech` verified live in 3/3 Cloud Run runs (`HTTP 200`, `audio/wav`, `1.98–2.17 MB`); Render key hit Free Tier TTS quota (`HTTP 503` -> browser device voice fallback); demo narration switched to lite/preview after `gemini-3.8-flash-tts` hit its 10/day Free Tier cap |
+| Knowledge embeddings | `gemini-embedding-2` | Reported available on Cloud Run & Render `/health`; configured for hybrid retrieval (`VECTOR_SEARCH_MODE=auto`) alongside PostgreSQL FTS |
 | Server-side safety guardrail | `StreamScreener` + `power_rules.py` | Deterministic server check on every streamed sentence and step before anything reaches the client |
 | Prototyping | **Antigravity** | Used to prototype the live Gemini integration, Cloud Run & Render deployments, reliability hardening, and UI polish |
 
@@ -148,16 +150,16 @@ Summarised directly from `git log` on branch `antigravity-v2` (full commit-by-co
   - **Nov 26 UI & design foundation (`7ecbf04`, `9ce5b82`, `65b3900`, `49739b8`):** Unified token system, high-contrast Sunlight mode, Hindi-first greeting, strict power-state colors, mobile-first 5-stage workspace, diagnosis "Why" panel, SVG part cards, and manager funnel.
 - **During the hackathon (Nov 25–28, 2026):**
   - **Live Vision, streaming, evaluation & Hindi polish (`56d8218`, `69bf163`, `172e124`, `4f86d5e`, `0dbadc3`, `a36f75f`, `2e91987`, `a8b0443`):** Gemini Vision nameplate & error-display reader with technician verification, server-screened SSE chat streaming (`StreamScreener`), public `/evaluation` page, expected-readings reference cards, spoken Hindi technician vocabulary, and unmocked `smoke_live.py`.
-  - **Cloud Run + Cloud SQL sprint deployment & stage reliability (`9dca899`, `f63e18a`, `8980e92`, `e2e608d`, `b602a4f`, `843f49d`, `6e23167`):** Single-container `Dockerfile`, temporary Cloud Run + Cloud SQL deployment, per-op timeouts, 5-minute circuit breaker, SSE `working` heartbeats, "How this answer was made" provenance panel, 503 jittered retries, and 429 skip.
-  - **Permanent Render deployment & submission polish (`c6196df` → HEAD):** Configured `render.yaml` for `gemini-3.5-flash-lite` and external Postgres, verified end-to-end smoke passes on `https://fixsaathi-vu9s.onrender.com`, added the **Red-Team Challenger** + 36-query evaluation (`challenger_holdout_v2`), **Customer Safety Receipt** (`/receipt/<id>` + QR), unknown-script fail-closed safety rules, Gemini TTS narration on the 2:51 demo video, and aligned `README.md`, `DEMO_SCRIPT.md`, and GitHub Actions workflows.
+  - **Cloud Run + Cloud SQL sprint deployment & stage reliability (`9dca899`, `f63e18a`, `8980e92`, `e2e608d`, `b602a4f`, `843f49d`, `6e23167`):** Single-container `Dockerfile`, Google Cloud Run + Cloud SQL deployment, per-op timeouts, 5-minute circuit breaker, SSE `working` heartbeats, "How this answer was made" provenance panel, 503 jittered retries, and 429 skip.
+  - **Permanent Render mirror & submission polish (`c6196df` → HEAD):** Configured `render.yaml` as the permanent mirror on `gemini-3.5-flash-lite`, kept Google Cloud Run (`us-east4`, `--min-instances 1`) updated as the primary live link, added the **Red-Team Challenger** + 36-query evaluation (`challenger_holdout_v2`), **Customer Safety Receipt** (`/receipt/<id>` + QR), unknown-script fail-closed safety rules, Gemini TTS narration on the 2:51 demo video, and verified end-to-end smoke passes on both Cloud Run and Render.
 
 ## Engineering
 
 - **Backend:** FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, `google-genai`. JWT access and refresh tokens, organisation-scoped access for managers, rate-limited sign-in, a per-account AI quota so one public sign-up cannot use up the Gemini key, uploads checked by content and re-encoded without location data.
 - **Frontend:** React 19, TypeScript, Vite, Tailwind 4, Framer Motion, Recharts. Mobile-first, works on a phone browser. Archivo at two widths (expanded for headings and figures); red and green are kept for power state only, and the safety panel draws the breaker the technician has switched off. A command palette (Ctrl K / Cmd K) reaches every page and past repair, and the team dashboard refreshes itself every minute. Checked with axe-core: no WCAG 2 AA violations on the main screens in either theme (the wordmark logo excepted).
-- **Tests:** 521 automated tests: 423 backend tests run the real Alembic migrations on PostgreSQL with Gemini replaced by a deterministic fake, and 98 frontend tests (Vitest, Testing Library). Plus the offline evaluation and the live smoke script (`backend/scripts/smoke_live.py`).
+- **Tests:** 522 automated tests: 424 backend tests run the real Alembic migrations on PostgreSQL with Gemini replaced by a deterministic fake, and 98 frontend tests (Vitest, Testing Library). Plus the offline evaluation and the live smoke script (`backend/scripts/smoke_live.py`).
 - **Data pipeline:** `scripts/process_datasets.py` normalises the sources into one schema with licence and verification status per record; `scripts/dataset_quality_report.py` reports coverage. See [docs/DATASET_ARCHITECTURE.md](docs/DATASET_ARCHITECTURE.md).
-- **Deployment:** one single-origin Docker service ([`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml)) deployed live on **Render** (`https://fixsaathi-vu9s.onrender.com`, Singapore, auto-deploying from `antigravity-v2`) with Render free PostgreSQL (`fixsaathi-db`). Also deployed temporarily on **Google Cloud Run** and **Cloud SQL for PostgreSQL 16** during the hackathon sprint ([`DEPLOY_CLOUDRUN.md`](DEPLOY_CLOUDRUN.md)).
+- **Deployment:** one single-origin Docker service ([`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml)) hosted on **Google Cloud Run** and **Cloud SQL for PostgreSQL 16** (`https://fixsaathi-915991223959.us-east4.run.app`, `us-east4`, `--min-instances 1`, [`DEPLOY_CLOUDRUN.md`](DEPLOY_CLOUDRUN.md)) using the Gemini 4 Sprints credits, with a permanent mirror on **Render** (`https://fixsaathi-vu9s.onrender.com`, auto-deploying from `antigravity-v2`).
 
 ```
 frontend/   React app
@@ -213,7 +215,7 @@ cd ../frontend && npm test && npm run build && npm run lint
 
 ## Team
 
-Built by **Prerana P Jois** and **Priyam Thakur** (Team Tensor Trailblazers, BMS College of Engineering, Bengaluru) for the Google Startup Buildathon India 2026, where the project reached the end of Round 2. The live Gemini integration, temporary Google Cloud Run sprint deployment, Render deployment, and UI polish were prototyped with **Antigravity**.
+Built by **Prerana P Jois** and **Priyam Thakur** (Team Tensor Trailblazers, BMS College of Engineering, Bengaluru) for the Google Startup Buildathon India 2026, where the project reached the end of Round 2. The live Gemini integration, Google Cloud Run deployment, Render mirror, and UI polish were prototyped with **Antigravity**.
 
 ## Data and licence
 

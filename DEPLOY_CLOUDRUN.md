@@ -124,8 +124,8 @@ python backend/scripts/smoke_live.py --base-url "$SERVICE_URL"
 
 ## 5. Safe Rollout (`--no-traffic`) & Rollback Target
 
-- **Currently serving (100% traffic):** `fixsaathi-00005-xaq`, built from commit `843f49d` (`843f49df1f51fa9a4e196c75fad192a5f3592e22`) on branch `antigravity-v2`. Passed 3/3 consecutive `smoke_live.py` runs on `candidate2` on 2026-11-27.
-- **Known good rollback revision:** `fixsaathi-00005-xaq` (prior rollback targets: `fixsaathi-00003-han`, `fixsaathi-00002-56b`)
+- **Currently serving (100% traffic):** `fixsaathi-00007-m5b`, built from commit `69f0cad` on branch `antigravity-v2` with `GEMINI_AGENT_MODEL=gemini-3.5-flash-lite`, `GEMINI_FAST_MODEL=gemini-3.5-flash-lite`, `GEMINI_AGENT_FALLBACK_MODELS=gemini-3.5-flash,gemini-3.1-flash-lite`. Passed 3/3 consecutive `smoke_live.py` runs (18/18 checks OK) on 2026-11-28.
+- **Known good rollback revisions:** `fixsaathi-00007-m5b` (prior rollback targets: `fixsaathi-00005-xaq`, `fixsaathi-00003-han`, `fixsaathi-00002-56b`)
 - **Emergency rollback command (100% instant traffic shift):**
 
 ```bash
