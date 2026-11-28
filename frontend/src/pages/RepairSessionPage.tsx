@@ -198,12 +198,12 @@ export default function RepairSessionPage() {
         </div>
       )}
 
-      <Link to={`/chat/${id}`} className="mb-4 inline-flex min-h-[44px] items-center gap-1 text-sm text-ink-2 transition-colors hover:text-ink"><ChevronLeft size={16} />Back to chat</Link>
-      {s.demo && <div role="note" className="mb-4 rounded-xl border border-warn/35 bg-warn/[0.06] px-4 py-2.5 text-[13px] leading-relaxed text-ink-2"><b className="font-semibold text-warn">Demo: scripted sample, not live AI.</b> Diagnosis, steps and replies here are scripted sample content. The safety lock, logging and report are the real server code.</div>}
+      <Link to={`/chat/${id}`} className="mb-2 inline-flex min-h-[38px] items-center gap-1 text-sm text-ink-2 transition-colors hover:text-ink lg:mb-4 lg:min-h-[44px]"><ChevronLeft size={16} />Back to chat</Link>
+      {s.demo && <div role="note" className="mb-3 rounded-xl border border-warn/35 bg-warn/[0.06] px-4 py-2.5 text-[13px] leading-relaxed text-ink-2 lg:mb-4"><b className="font-semibold text-warn">Demo: scripted sample, not live AI.</b> Diagnosis, steps and replies here are scripted sample content. The safety lock, logging and report are the real server code.</div>}
 
-      <header className="card mb-6 overflow-hidden">
-        <div className="card-pad">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+      <header className="card mb-3 overflow-hidden lg:mb-6">
+        <div className="card-pad !py-3.5 lg:!py-5">
+          <div className="flex flex-wrap items-start justify-between gap-2.5 lg:gap-4">
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
                 <span className="font-semibold text-teal">{s.appliance_label}</span>
@@ -211,7 +211,7 @@ export default function RepairSessionPage() {
                 <StatusPill status={s.status} />
                 {s.technician_name && !owner && <span className="text-xs text-ink-2">Technician: {s.technician_name}</span>}
               </p>
-              <h1 className="font-display mt-2 text-[22px] leading-snug md:text-[28px]">{s.title}</h1>
+              <h1 className="font-display mt-1 text-[20px] leading-snug lg:mt-2 md:text-[28px]">{s.title}</h1>
             </div>
             <div className="flex flex-wrap gap-2">
               <button className={btn} onClick={() => nav(`/chat/${id}`)}><MessageSquare size={16} />Chat</button>
@@ -237,18 +237,18 @@ export default function RepairSessionPage() {
         <div className="min-w-0 space-y-6">
           {/* Stage 0: Describe */}
           <section aria-labelledby="insp-h" className={`card card-pad ${visStage(0)}`}>
-            <h2 id="insp-h" className={`${h2} mb-4`}><span className={ico}><Camera size={16} /></span>1. Describe &amp; visual inspection</h2>
-            {s.issue_description && <p className="mb-4 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2.5 text-sm text-ink-2"><strong className="font-semibold text-ink">Reported fault:</strong> {s.issue_description}</p>}
+            <h2 id="insp-h" className={`${h2} mb-3 lg:mb-4`}><span className={ico}><Camera size={16} /></span>1. Describe &amp; visual inspection</h2>
+            {s.issue_description && <p className="mb-3 rounded-xl border border-line bg-surface-2/50 px-3.5 py-2 text-sm text-ink-2 lg:mb-4 lg:py-2.5"><strong className="font-semibold text-ink">Reported fault:</strong> {s.issue_description}</p>}
             {photos.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line-2 bg-surface/40 px-6 py-10 text-center">
+              <div className="flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-line-2 bg-surface/40 px-4 py-4 text-center lg:gap-3 lg:px-6 lg:py-10">
                 <Camera className="text-ink-3" /><p className="text-sm text-ink-2">No photos yet. Show the appliance or nameplate with your camera.</p>
                 {owner && open && (
                   <div className="flex flex-wrap items-center justify-center gap-2">
-                    <button onClick={() => setCamera(true)} className="btn btn-primary"><ImagePlus size={16} />Show me the appliance</button>
-                    <button type="button" onClick={trySampleNameplate} disabled={!!busy} className="btn">
+                    <button type="button" onClick={trySampleNameplate} disabled={!!busy} className="btn btn-primary">
                       {busy === 'np-sample' ? <Loader2 size={15} className="animate-spin" /> : <Cpu size={15} />}
                       Try a sample nameplate
                     </button>
+                    <button onClick={() => setCamera(true)} className="btn"><ImagePlus size={16} />Show me the appliance</button>
                   </div>
                 )}
               </div>

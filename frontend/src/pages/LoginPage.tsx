@@ -53,7 +53,7 @@ export default function LoginPage() {
               documentation; the rest are labelled unverified, so they are "sourced", not "verified". */}
           <dl className="mt-8 grid grid-cols-3 gap-4">
             <div><dt className="text-xs text-ink-3">Right record ranked first</dt><dd className="num font-display mt-1 text-[22px]">94.4%</dd></div>
-            <div><dt className="text-xs text-ink-3">Unsafe steps withheld</dt><dd className="num font-display mt-1 text-[22px]">12 of 12</dd></div>
+            <div><dt className="text-xs text-ink-3">Unsafe steps withheld</dt><dd className="num font-display mt-1 text-[22px]">18 of 18</dd></div>
             <div><dt className="text-xs text-ink-3">Sourced repair records</dt><dd className="num font-display mt-1 text-[22px]">377</dd></div>
           </dl>
           <p className="mt-3"><Link to="/evaluation" className="text-xs font-medium text-accent hover:underline">View full evaluation results →</Link></p>
@@ -69,7 +69,7 @@ export default function LoginPage() {
             <p className="text-sm font-medium text-ink-2">The repair copilot that won&apos;t let you open a live appliance.</p>
             <div className="mt-1 grid w-full grid-cols-3 gap-2 rounded-xl border border-line bg-surface p-2.5 text-center">
               <div><span className="num font-display block text-base">94.4%</span><span className="text-[11px] text-ink-3">Top-1 match</span></div>
-              <div><span className="num font-display block text-base">12/12</span><span className="text-[11px] text-ink-3">Unsafe locked</span></div>
+              <div><span className="num font-display block text-base">18/18</span><span className="text-[11px] text-ink-3">Unsafe locked</span></div>
               <div><span className="num font-display block text-base">377</span><span className="text-[11px] text-ink-3">Repair records</span></div>
             </div>
             <Link to="/evaluation" className="inline-flex min-h-[44px] items-center text-xs font-medium text-accent hover:underline">View full evaluation results →</Link>
@@ -84,6 +84,9 @@ export default function LoginPage() {
               <div>
                 <h1 className="font-display text-[26px]">{mode === 'login' ? 'Sign in' : 'Create your account'}</h1>
                 <p className="mt-1 text-sm text-ink-2">{mode === 'login' ? 'Welcome back. Pick up where you left off.' : 'Free to try. Your sessions and reports stay in your account.'}</p>
+                <p className="mt-2 rounded-xl border border-accent/25 bg-accent/[0.06] px-3 py-2 text-xs leading-relaxed text-ink-2">
+                  <strong className="font-semibold text-ink">Judges:</strong> create an account with any email, no verification needed. · <strong className="font-semibold text-ink">जजों के लिए:</strong> किसी भी ईमेल से खाता बनाएं, वेरिफिकेशन की ज़रूरत नहीं।
+                </p>
               </div>
               {mode === 'register' && <>
                 <div><label className={label} htmlFor="name">Full name</label><input id="name" className="field" placeholder="e.g. Ravi Kumar" autoComplete="name" required minLength={2} value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></div>

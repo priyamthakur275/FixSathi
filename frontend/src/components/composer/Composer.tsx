@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUp, Camera, Check, FileText, ImagePlus, Loader2, Mic, Paperclip, Plus, Square, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowUp, Camera, Check, FileText, ImagePlus, Loader2, Mic, Paperclip, Plus, Radio, Square, Volume2, VolumeX, X } from 'lucide-react'
 import { CameraModal } from '../camera/CameraModal'
 import { LiveWaveform } from '../voice/Waveform'
 import { useSpeaking, useSpeechPhase, useVoiceError } from '../../hooks/useSpeech'
@@ -10,9 +10,9 @@ import { useApp } from '../../context/AppContext'
 import { usePrefs } from '../../context/PrefsContext'
 import { useDictation } from '../../hooks/useDictation'
 import { useLanguage, useT, type Key } from '../../i18n'
-import type { Attachment } from '../../types'
+import type { Attachment, VoiceState } from '../../types'
 
-interface Props { onSend: (text: string, attachments: Attachment[], channel?: 'text' | 'voice') => void; disabled?: boolean; autoFocus?: boolean; initial?: string; compact?: boolean; hero?: boolean; placeholder?: string }
+interface Props { onSend: (text: string, attachments: Attachment[], channel?: 'text' | 'voice') => void; disabled?: boolean; autoFocus?: boolean; initial?: string; compact?: boolean; hero?: boolean; placeholder?: string; liveAvailable?: boolean; liveActive?: boolean; liveState?: VoiceState; onStartLive?: () => void }
 
 const uid = () => Math.random().toString(36).slice(2, 10)
 
@@ -47,7 +47,7 @@ export function SpeakerToggle({ className = '' }: { className?: string }) {
   )
 }
 
-export function Composer({ onSend, disabled, autoFocus, compact, hero, placeholder }: Props) {
+export function Composer({ onSend, disabled, autoFocus, compact, hero, placeholder, liveAvailable, liveActive, onStartLive }: Props) {
   const t = useT()
   const language = useLanguage()
   const { draft, clearDraft } = useApp()
@@ -227,6 +227,13 @@ export function Composer({ onSend, disabled, autoFocus, compact, hero, placehold
               </div>
               <div className="flex items-center gap-1">
                 <SpeakerToggle />
+                {!hero && liveAvailable && !liveActive && onStartLive && (
+                  <button type="button" onClick={onStartLive} disabled={disabled} aria-label="Talk live" title="Talk live with Gemini Live"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 text-xs font-semibold text-accent transition-colors hover:bg-accent/15 disabled:opacity-40">
+                    <Radio size={15} aria-hidden />
+                    <span>Talk live</span>
+                  </button>
+                )}
                 {!hero && (
                   <button type="button" onClick={startVoice} disabled={disabled} aria-label={t('voice.start')} title={t('voice.start')}
                     className="flex h-11 w-11 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-40"><Mic size={19} /></button>

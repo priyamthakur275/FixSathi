@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Download, Loader2, Lock, ShieldCheck, Wrench } from 'lucide-react'
+import { Download, Loader2, Lock, Mic, MicOff, Radio, ShieldCheck, Square, Wrench } from 'lucide-react'
 import { ChatThread } from '../components/chat/ChatThread'
 import { Composer } from '../components/composer/Composer'
 import { Emblem } from '../components/common/Logo'
 import { useApp } from '../context/AppContext'
 import { usePrefs } from '../context/PrefsContext'
+import { useLiveAvailability } from '../hooks/useLiveAvailability'
+import { useLiveVoice } from '../hooks/useLiveVoice'
 import { repairService, sessionService } from '../services'
 import { speech } from '../services/speech'
 import { suggestions } from '../constants/prompts'
@@ -20,13 +22,33 @@ export default function ChatPage() {
   const { speaker, voiceURI, rate, aiVoice } = usePrefs()
   const [pdfBusy, setPdfBusy] = useState(false)
   const [pdfErr, setPdfErr] = useState<string | null>(null)
+  const liveAvailable = useLiveAvailability()
+  const live = useLiveVoice(sessionId)
+  const liveRunning = live.state !== 'idle' && live.state !== 'error'
+  const sessionClosed = session?.status === 'completed' || session?.status === 'cancelled'
 
   // The URL decides which conversation is open, so a refresh, a bookmark or the back button reopens the same chat.
   const current = useRef(sessionId)
   useEffect(() => { current.current = sessionId }, [sessionId])
-  useEffect(() => { if (id && id !== current.current) { speech.stop(); void openSession(id) } }, [id, openSession])
+  useEffect(() => { if (id && id !== current.current) { live.stop(); speech.stop(); void openSession(id) } }, [id, openSession, live.stop])
   // A brand-new chat gets its own address as soon as the server creates it.
   useEffect(() => { if (!id && sessionId) nav(`/chat/${sessionId}`, { replace: true }) }, [id, sessionId, nav])
+
+  const startLive = async () => {
+    speech.stop()
+    if (sessionId) {
+      void live.start(sessionId, language)
+      return
+    }
+    try {
+      const created = await sessionService.create('Live voice consultation')
+      nav(`/chat/${created.id}`, { replace: true })
+      await openSession(created.id)
+      void live.start(created.id, language)
+    } catch (e) {
+      setPdfErr((e as Error).message)
+    }
+  }
 
   // A reply is read aloud by itself only when it answers a voice message and the speaker is on. Typed messages get text
   // only, whatever the speaker setting; replies loaded from history are never spoken. Read aloud is always on request.
@@ -105,11 +127,61 @@ export default function ChatPage() {
         ) : loading ? (
           <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pt-10 md:px-6"><div className="skeleton ml-auto h-10 w-2/3" /><div className="skeleton h-24 w-5/6" /><div className="skeleton ml-auto h-10 w-1/2" /></div>
         ) : <ChatThread />}
+        {(liveRunning || live.lines.length > 0 || !!live.blocked || !!live.error) && (
+          <section aria-label="Gemini Live conversation" className="mx-auto mb-4 w-full max-w-3xl px-4 md:px-6">
+            {live.blocked && (
+              <div role="alert" className="mb-3 rounded-2xl border border-crit/50 bg-crit/10 px-4 py-3 text-sm text-crit">
+                <p className="font-semibold">Power-sensitive step withheld ({live.blocked}).</p>
+                <p className="mt-1 text-xs">
+                  Confirm both isolation statements (MCB off + checked with your own tester) in the{' '}
+                  {sessionId ? <Link to={`/session/${sessionId}#safety`} className="underline">Safety panel</Link> : 'Safety panel'} before anything else is spoken.
+                </p>
+              </div>
+            )}
+            {live.error && (
+              <p role="alert" className="mb-3 rounded-2xl border border-crit/40 bg-crit/10 px-4 py-2.5 text-sm text-crit">{live.error}</p>
+            )}
+            {live.lines.length > 0 && (
+              <div className="space-y-2 rounded-2xl border border-line bg-surface p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-3">Live transcript</p>
+                {live.lines.map(l => (
+                  <div key={l.id} className={`rounded-xl px-3 py-2 text-sm ${l.role === 'user' ? 'ml-6 bg-surface-2 text-ink' : 'mr-6 border border-accent/25 bg-accent/[0.06] text-ink'}`}>
+                    <span className="mr-2 text-xs font-semibold text-ink-3">{l.role === 'user' ? 'You' : 'FixSaathi'}</span>
+                    <span>{l.text}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       <div className="sticky bottom-0 bg-gradient-to-t from-bg via-bg to-transparent px-4 pb-3 pt-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
         <div className="mx-auto w-full max-w-3xl">
-          <Composer compact placeholder={messages.length ? undefined : t('composer.placeholder')} disabled={thinking || loading || session?.status === 'completed' || session?.status === 'cancelled'} onSend={(text, a, channel) => void send(text, a, undefined, channel)} />
+          {liveRunning && (
+            <div role="status" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-accent/40 bg-surface px-3.5 py-2 shadow-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                <span className="rec-pulse h-2.5 w-2.5 rounded-full bg-crit" aria-hidden />
+                <Radio size={14} className="text-accent" aria-hidden />
+                <span className="text-ink">Live</span>
+                <span className="text-ink-2">· {live.state === 'connecting' ? 'Connecting…' : live.state === 'processing' ? 'Thinking…' : live.state === 'responding' ? 'Speaking' : 'Listening'}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={live.toggleMute} aria-label={live.muted ? 'Unmute microphone' : 'Mute microphone'}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-line bg-surface-2 px-3 text-xs font-medium text-ink hover:bg-surface-3">
+                  {live.muted ? <MicOff size={13} /> : <Mic size={13} />}
+                  {live.muted ? 'Unmute' : 'Mute'}
+                </button>
+                <button type="button" onClick={live.stop} aria-label="Stop live"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-crit px-3.5 text-xs font-semibold text-white hover:brightness-110">
+                  <Square size={11} fill="currentColor" aria-hidden />Stop
+                </button>
+              </div>
+            </div>
+          )}
+          <Composer compact placeholder={messages.length ? undefined : t('composer.placeholder')} disabled={thinking || loading || liveRunning || sessionClosed}
+            liveAvailable={liveAvailable && !sessionClosed} liveActive={liveRunning} liveState={live.state} onStartLive={() => void startLive()}
+            onSend={(text, a, channel) => void send(text, a, undefined, channel)} />
           <p className="mt-2 text-center text-[12px] text-ink-3">{session && (session.status === 'completed' || session.status === 'cancelled') ? 'This repair session is closed. Start a new chat to continue.' : t('chat.disclaimer')}</p>
         </div>
       </div>

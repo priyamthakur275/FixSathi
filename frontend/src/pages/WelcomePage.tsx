@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { AirVent, ChevronRight, Droplets, Fan, MessageSquare, Microwave, Refrigerator, Sun, SunMedium, WashingMachine, Wrench, Zap } from 'lucide-react'
+import { AirVent, ChevronRight, Droplets, Fan, Loader2, MessageSquare, Microwave, Refrigerator, Sun, SunMedium, WashingMachine, Wrench, Zap } from 'lucide-react'
 import { Emblem } from '../components/common/Logo'
 import { Composer } from '../components/composer/Composer'
 import { useApp } from '../context/AppContext'
@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext'
 import { usePrefs } from '../context/PrefsContext'
 import { appliances } from '../constants/prompts'
 import { useLanguage, useT, type Key } from '../i18n'
-import { historyService } from '../services'
+import { historyService, sessionService } from '../services'
 import { DemoBadge, Skeleton, StatusPill } from '../components/common/ui'
 import type { RepairSession } from '../types'
 
@@ -29,8 +29,19 @@ export default function WelcomePage() {
   const first = user?.full_name.split(' ')[0] ?? ''
   const nav = useNavigate()
   const [appliance, setAppliance] = useState<string | null>(null)
+  const [startingRepair, setStartingRepair] = useState(false)
   const go = (text: string, a: Parameters<typeof send>[1] = [], forced?: string, channel?: 'text' | 'voice') => {
     newSession(); void send(text, a, forced ?? appliance ?? undefined, channel); nav('/chat')
+  }
+  const startRepair = async () => {
+    if (startingRepair) return
+    setStartingRepair(true)
+    try {
+      const created = await sessionService.create('', appliance ?? 'split_ac')
+      nav(`/session/${created.id}`)
+    } finally {
+      setStartingRepair(false)
+    }
   }
 
   const [open, setOpen] = useState<RepairSession[] | null>(null)
@@ -72,6 +83,14 @@ export default function WelcomePage() {
             </h1>
             <p className="text-[16px] text-ink-2">{showHindi ? t('home.hindiSub') : t('home.sub')}</p>
           </div>
+        </motion.div>
+
+        <motion.div {...fade(0.03)} className="flex w-full justify-center">
+          <button type="button" onClick={() => void startRepair()} disabled={startingRepair}
+            className="btn btn-primary min-h-[46px] px-5 text-sm shadow-[var(--shadow-card)]">
+            {startingRepair ? <Loader2 size={16} className="animate-spin" /> : <Wrench size={16} aria-hidden />}
+            Start a repair
+          </button>
         </motion.div>
 
         <motion.div {...fade(0.05)} className="w-full">
