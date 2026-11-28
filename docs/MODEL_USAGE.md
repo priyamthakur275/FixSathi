@@ -2,7 +2,7 @@
 
 ## 0. Primary Live Deployment — Google Cloud Run Verification (2026-11-28)
 
-Measured directly against the primary live service (`https://fixsaathi-915991223959.us-east4.run.app`, Google Cloud Run `us-east4` + Cloud SQL `fixsaathi-db` using the Gemini 4 Sprints credits, revision `fixsaathi-00007-m5b`, commit `69f0cad`) across **3 consecutive unmocked runs** of `backend/scripts/smoke_live.py`:
+Measured directly against the primary live service (`https://fixsaathi-915991223959.us-east4.run.app`, Google Cloud Run `us-east4` + Cloud SQL `fixsaathi-db` using the Gemini 4 Sprints credits, revision `fixsaathi-00007-m5b`, commit `54e5adb`) across **3 consecutive unmocked runs** of `backend/scripts/smoke_live.py`:
 
 | Capability | Endpoint | Model That Actually Answered | Measured Result (3/3 Runs) |
 |---|---|---|---|
@@ -16,14 +16,14 @@ Measured directly against the primary live service (`https://fixsaathi-915991223
 
 ## 0b. Permanent Mirror — Render Verification (2026-11-28)
 
-Measured directly against the permanent mirror (`https://fixsaathi-vu9s.onrender.com`, Render Docker, Singapore, PostgreSQL `fixsaathi-db`) via `backend/scripts/smoke_live.py` (3 consecutive runs earlier on 2026-11-28 + 1 verification run on commit `69f0cad`):
+Measured directly against the permanent mirror (`https://fixsaathi-vu9s.onrender.com`, Render Docker, Singapore, PostgreSQL `fixsaathi-db`) via `backend/scripts/smoke_live.py` (3 consecutive runs earlier on 2026-11-28 + 1 verification run on commit `54e5adb`):
 
 | Capability | Endpoint | Model That Actually Answered | Measured Result |
 |---|---|---|---|
-| Streamed chat (English, Devanagari Hindi, Hinglish) | `POST /api/v1/sessions/{id}/messages/stream` | `gemini-3.5-flash-lite` | **4/4 PASSED** (`69f0cad`: 4 SSE deltas locked 460 chars; 5 deltas unlocked 654 chars; `devanagari=True` 377 chars; Hinglish 680 chars) |
+| Streamed chat (English, Devanagari Hindi, Hinglish) | `POST /api/v1/sessions/{id}/messages/stream` | `gemini-3.5-flash-lite` | **4/4 PASSED** (`54e5adb`: 4 SSE deltas locked 460 chars; 5 deltas unlocked 654 chars; `devanagari=True` 377 chars; Hinglish 680 chars) |
 | Nameplate & error display Vision | `POST /api/v1/sessions/{id}/read-nameplate` | `gemini-3.5-flash-lite` | **4/4 PASSED** (`brand=LG`, `model=LS-Q18YNZA`, `error_code=CH38`, `hits=5`) |
-| Structured diagnosis + Red-Team Challenger | `POST /api/v1/sessions/{id}/diagnose` | `gemini-3.5-flash-lite` | **4/4 PASSED** (`69f0cad`: diagnosis `3,001 ms`, 3 faults; Challenger `ok/True`, `962 ms`) |
-| Spoken replies (TTS) | `GET /api/v1/sessions/{id}/messages/{msg_id}/speech` | `gemini-3.8-flash-tts` | **3/3 PASSED** in initial Render runs (HTTP 200, `audio/wav`, 1.84 / 3.41 / 4.30 MB); `[SKIP] HTTP 503` on `69f0cad` when Render Free Tier TTS quota was exhausted |
+| Structured diagnosis + Red-Team Challenger | `POST /api/v1/sessions/{id}/diagnose` | `gemini-3.5-flash-lite` | **4/4 PASSED** (`54e5adb`: diagnosis `3,001 ms`, 3 faults; Challenger `ok/True`, `962 ms`) |
+| Spoken replies (TTS) | `GET /api/v1/sessions/{id}/messages/{msg_id}/speech` | `gemini-3.8-flash-tts` | **3/3 PASSED** in initial Render runs (HTTP 200, `audio/wav`, 1.84 / 3.41 / 4.30 MB); `[SKIP] HTTP 503` on `54e5adb` when Render Free Tier TTS quota was exhausted |
 | Real-time voice & video (WebSocket) | `WS /api/v1/live/{id}` | `gemini-3.8-live` | **4/4 PASSED** (`session_ready`, `transcription`, `audio_chunk`) |
 | Knowledge embeddings | `/health` `models_available` | `gemini-embedding-2` | Configured (`VECTOR_SEARCH_MODE=auto`) and listed as available on Render `/health` |
 
