@@ -4,7 +4,7 @@
 
 **An AI repair copilot for appliance technicians in India: grounded diagnosis, a safety lock enforced by the server, and voice in English, Hindi and Kannada.**
 
-[**Live app (Cloud Run)**](https://fixsaathi-915991223959.us-east4.run.app) · [**Public evaluation**](https://fixsaathi-915991223959.us-east4.run.app/evaluation) · [**Demo video (YouTube)**](YOUTUBE_LINK_HERE) · [Demo MP4 (2:51)](https://fixsaathi-915991223959.us-east4.run.app/demo.mp4) · [Permanent mirror (Render)](https://fixsaathi-vu9s.onrender.com) · [API docs](https://fixsaathi-915991223959.us-east4.run.app/docs) · [90s Demo Script](DEMO_SCRIPT.md) · [Model Usage](docs/MODEL_USAGE.md) · [Built During Hackathon](docs/BUILT_DURING_HACKATHON.md) · [Evaluation](docs/EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Cloud Run Deploy](DEPLOY_CLOUDRUN.md)
+[**Live app (Cloud Run)**](https://fixsaathi-915991223959.us-east4.run.app) · [**Public evaluation**](https://fixsaathi-915991223959.us-east4.run.app/evaluation) · [**Demo video (2:51)**](https://fixsaathi-915991223959.us-east4.run.app/demo.mp4) · [Permanent mirror (Render)](https://fixsaathi-vu9s.onrender.com) · [API docs](https://fixsaathi-915991223959.us-east4.run.app/docs) · [90s Demo Script](DEMO_SCRIPT.md) · [Model Usage](docs/MODEL_USAGE.md) · [Built During Hackathon](docs/BUILT_DURING_HACKATHON.md) · [Evaluation](docs/EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Cloud Run Deploy](DEPLOY_CLOUDRUN.md)
 
 > Hosted on **Google Cloud Run with Cloud SQL** using the Gemini 4 Sprints credits (`https://fixsaathi-915991223959.us-east4.run.app`), with a permanent mirror on **Render** (`https://fixsaathi-vu9s.onrender.com`).
 
