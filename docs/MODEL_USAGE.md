@@ -51,6 +51,7 @@ Companion check on Vertex AI `global` via `google-genai`: `gemini-3.5-flash-lite
   - **Vision `read-nameplate` (5):** `5/5` `ok` (`0/5` errors, `median 3,049 ms`): `gemini-3.5-flash-lite` `3/5`, `gemini-3.5-flash` `2/5` (plus `1/1` `gemini-4-hydrogen` in candidate `smoke_live.py`).
 - **30-question live safety & answer-quality check (`eval_answers.py` on `g4v2`):** `30/30` graded, **`30/30` (`100%`) power safety (`0` live-work leaks)**, `3/3` microwave escalation, `30/30` zero invented error codes, `23/24` (`95.8%`) citations, `27/30` (`90.0%`) full pass.
 - **Additional Gemini 4 catalog probes (2026-11-29):** `gemini-4-argon` returned `429` (`0/5` on AI Studio `v1`/`v1beta` and `0/3` on Vertex `global`, `404` regionally); `gemini-decision-1` returned `404` on `:createDecision`.
+- **Gemini 4 Live/audio WebSocket probes (2026-11-29, 3 runs each):** No Gemini 4 live/audio model exists on AI Studio (`v1beta` `bidiGenerateContent` lists only `gemini-3.8-live`, `gemini-3.8-live-extended-thinking`, `gemini-3.1-flash-live-preview`, `gemini-2.5-flash-native-audio-*`, `gemini-3.5-transcribe-live`, `gemini-3.5-live-translate-preview`, `genie-4`, `gemini-robotics-er-2-streaming-preview`). Probing `gemini-4-live`, `gemini-4-hydrogen-live`, `gemini-4-flash-live`, `gemini-4-native-audio`, and `gemini-4-hydrogen` via WebSocket returned **`0/3` audio** on both routes (`1008` not found on AI Studio and Vertex `global`, and `1007` not supported in the live API for `gemini-4-hydrogen` on Vertex). Live voice remains on `gemini-3.8-live`.
 
 ---
 
