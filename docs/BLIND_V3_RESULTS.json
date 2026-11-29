@@ -1,0 +1,342 @@
+{
+ "set": "data/eval/retrieval_blind_v3.jsonl",
+ "date": "2026-11-29",
+ "retrieval_channels": "error code + PostgreSQL full-text",
+ "labels_committed_before_run": "0daca20",
+ "note": "Run once with the unchanged ranking; no code or vocabulary was changed after the run.",
+ "appliance_selected": {
+  "overall": {
+   "cases": 41,
+   "hit@1": 0.659,
+   "hit@3": 0.902,
+   "hit@6": 0.927,
+   "mrr": 0.778
+  },
+  "by_language": {
+   "en": {
+    "cases": 22,
+    "hit@1": 0.636,
+    "hit@3": 0.909,
+    "hit@6": 0.955,
+    "mrr": 0.769
+   },
+   "hi": {
+    "cases": 5,
+    "hit@1": 0.8,
+    "hit@3": 1.0,
+    "hit@6": 1.0,
+    "mrr": 0.9
+   },
+   "hinglish": {
+    "cases": 14,
+    "hit@1": 0.643,
+    "hit@3": 0.857,
+    "hit@6": 0.857,
+    "mrr": 0.75
+   }
+  },
+  "by_appliance": {
+   "ceiling_fan": {
+    "cases": 5,
+    "hit@1": 0.6,
+    "hit@3": 1.0,
+    "hit@6": 1.0,
+    "mrr": 0.8
+   },
+   "microwave_oven": {
+    "cases": 6,
+    "hit@1": 0.833,
+    "hit@3": 1.0,
+    "hit@6": 1.0,
+    "mrr": 0.917
+   },
+   "refrigerator": {
+    "cases": 7,
+    "hit@1": 0.714,
+    "hit@3": 0.857,
+    "hit@6": 1.0,
+    "mrr": 0.798
+   },
+   "split_ac": {
+    "cases": 8,
+    "hit@1": 0.75,
+    "hit@3": 0.875,
+    "hit@6": 0.875,
+    "mrr": 0.792
+   },
+   "washing_machine": {
+    "cases": 8,
+    "hit@1": 0.625,
+    "hit@3": 0.875,
+    "hit@6": 0.875,
+    "mrr": 0.75
+   },
+   "water_purifier": {
+    "cases": 7,
+    "hit@1": 0.429,
+    "hit@3": 0.857,
+    "hit@6": 0.857,
+    "mrr": 0.643
+   }
+  },
+  "misses_top3": [
+   {
+    "id": "b3-08",
+    "query": "ice has formed on the pipe going to the outdoor unit",
+    "rank": null,
+    "top3": [
+     "mfr:samsung-ac-dew-droplets",
+     "mfr:lg-ac-ch05",
+     "mfr:lg-ac-ch237"
+    ]
+   },
+   {
+    "id": "b3-09",
+    "query": "fridge is not cooling but the light and motor sound are fine",
+    "rank": 4,
+    "top3": [
+     "mfr:samsung-fridge-no-power",
+     "mfr:lg-fridge-normal-noises",
+     "mfr:lg-fridge-compressor-noise"
+    ]
+   },
+   {
+    "id": "b3-24",
+    "query": "drum ghoom nahi raha lekin motor ki awaaz aa rahi hai",
+    "rank": null,
+    "top3": [
+     "fixsaathi:wm_spin_noise",
+     "appliancedb:3",
+     "appliancedb:60"
+    ]
+   },
+   {
+    "id": "b3-40",
+    "query": "RO ka paani kadwa aur namkeen aa raha hai",
+    "rank": null,
+    "top3": [
+     "mfr:kent-sapphire-leak",
+     "mfr:kent-sapphire-low-pressure",
+     "mfr:kent-sapphire-no-flow"
+    ]
+   }
+  ]
+ },
+ "appliance_detected": {
+  "overall": {
+   "cases": 41,
+   "hit@1": 0.61,
+   "hit@3": 0.829,
+   "hit@6": 0.854,
+   "mrr": 0.713
+  },
+  "by_language": {
+   "en": {
+    "cases": 22,
+    "hit@1": 0.636,
+    "hit@3": 0.909,
+    "hit@6": 0.955,
+    "mrr": 0.761
+   },
+   "hi": {
+    "cases": 5,
+    "hit@1": 0.8,
+    "hit@3": 1.0,
+    "hit@6": 1.0,
+    "mrr": 0.9
+   },
+   "hinglish": {
+    "cases": 14,
+    "hit@1": 0.5,
+    "hit@3": 0.643,
+    "hit@6": 0.643,
+    "mrr": 0.571
+   }
+  },
+  "by_appliance": {
+   "ceiling_fan": {
+    "cases": 5,
+    "hit@1": 0.6,
+    "hit@3": 1.0,
+    "hit@6": 1.0,
+    "mrr": 0.8
+   },
+   "microwave_oven": {
+    "cases": 6,
+    "hit@1": 0.833,
+    "hit@3": 1.0,
+    "hit@6": 1.0,
+    "mrr": 0.889
+   },
+   "refrigerator": {
+    "cases": 7,
+    "hit@1": 0.714,
+    "hit@3": 0.857,
+    "hit@6": 1.0,
+    "mrr": 0.798
+   },
+   "split_ac": {
+    "cases": 8,
+    "hit@1": 0.625,
+    "hit@3": 0.75,
+    "hit@6": 0.75,
+    "mrr": 0.667
+   },
+   "washing_machine": {
+    "cases": 8,
+    "hit@1": 0.625,
+    "hit@3": 0.75,
+    "hit@6": 0.75,
+    "mrr": 0.688
+   },
+   "water_purifier": {
+    "cases": 7,
+    "hit@1": 0.286,
+    "hit@3": 0.714,
+    "hit@6": 0.714,
+    "mrr": 0.5
+   }
+  },
+  "misses_top3": [
+   {
+    "id": "b3-04",
+    "query": "outdoor unit ka fan ghoom nahi raha compressor garam ho gaya",
+    "rank": null,
+    "top3": [
+     "mfr:crompton-fan-no-start-power",
+     "mfr:crompton-fan-sudden-stop",
+     "mfr:crompton-fan-fuse"
+    ]
+   },
+   {
+    "id": "b3-08",
+    "query": "ice has formed on the pipe going to the outdoor unit",
+    "rank": null,
+    "top3": [
+     "mfr:samsung-ac-dew-droplets",
+     "appliancedb:96",
+     "mfr:samsung-fridge-directcool-ice"
+    ]
+   },
+   {
+    "id": "b3-09",
+    "query": "fridge is not cooling but the light and motor sound are fine",
+    "rank": 4,
+    "top3": [
+     "mfr:samsung-fridge-no-power",
+     "mfr:lg-fridge-normal-noises",
+     "mfr:lg-fridge-compressor-noise"
+    ]
+   },
+   {
+    "id": "b3-21",
+    "query": "machine mein paani aa hi nahi raha",
+    "rank": null,
+    "top3": [
+     "mfr:daikin-split-water-leak",
+     "mfr:samsung-ac-dew-droplets",
+     "mfr:samsung-ac-drain-slope"
+    ]
+   },
+   {
+    "id": "b3-24",
+    "query": "drum ghoom nahi raha lekin motor ki awaaz aa rahi hai",
+    "rank": null,
+    "top3": [
+     "fixsaathi:wm_spin_noise",
+     "appliancedb:3",
+     "appliancedb:60"
+    ]
+   },
+   {
+    "id": "b3-40",
+    "query": "RO ka paani kadwa aur namkeen aa raha hai",
+    "rank": null,
+    "top3": [
+     "mfr:kent-sapphire-leak",
+     "mfr:kent-sapphire-low-pressure",
+     "mfr:kent-sapphire-no-flow"
+    ]
+   },
+   {
+    "id": "b3-46",
+    "query": "UV light RO mein jal nahi rahi",
+    "rank": null,
+    "top3": [
+     "mfr:orient-fan-burning-smell",
+     "mfr:crompton-fan-light-ok",
+     "mfr:orient-fan-light"
+    ]
+   }
+  ]
+ },
+ "appliance_detection_accuracy": 0.732,
+ "appliance_detection_misses": [
+  {
+   "id": "b3-03",
+   "query": "water dripping from the indoor unit",
+   "expected": "split_ac",
+   "got": "unknown"
+  },
+  {
+   "id": "b3-04",
+   "query": "outdoor unit ka fan ghoom nahi raha compressor garam ho gaya",
+   "expected": "split_ac",
+   "got": "ceiling_fan"
+  },
+  {
+   "id": "b3-08",
+   "query": "ice has formed on the pipe going to the outdoor unit",
+   "expected": "split_ac",
+   "got": "unknown"
+  },
+  {
+   "id": "b3-20",
+   "query": "door will not unlock after the cycle ends",
+   "expected": "washing_machine",
+   "got": "unknown"
+  },
+  {
+   "id": "b3-21",
+   "query": "machine mein paani aa hi nahi raha",
+   "expected": "washing_machine",
+   "got": "unknown"
+  },
+  {
+   "id": "b3-34",
+   "query": "display is on but pressing start does nothing",
+   "expected": "microwave_oven",
+   "got": "unknown"
+  },
+  {
+   "id": "b3-38",
+   "query": "the glass tray does not rotate",
+   "expected": "microwave_oven",
+   "got": "unknown"
+  },
+  {
+   "id": "b3-40",
+   "query": "RO ka paani kadwa aur namkeen aa raha hai",
+   "expected": "water_purifier",
+   "got": "unknown"
+  },
+  {
+   "id": "b3-42",
+   "query": "RO se paani bahut dheere aa raha hai",
+   "expected": "water_purifier",
+   "got": "unknown"
+  },
+  {
+   "id": "b3-43",
+   "query": "water leaks near the membrane housing",
+   "expected": "water_purifier",
+   "got": "unknown"
+  },
+  {
+   "id": "b3-46",
+   "query": "UV light RO mein jal nahi rahi",
+   "expected": "water_purifier",
+   "got": "unknown"
+  }
+ ]
+}

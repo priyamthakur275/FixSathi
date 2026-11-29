@@ -45,6 +45,19 @@ Appliance detected from text: development 100%, held-out 96.7%, held-out v2 97.2
 
 The retrieval numbers are the same whether the technician picks the appliance or FixSaathi detects it from the text.
 
+## Blind check (v3, 41 new queries, run once)
+
+To test the ranking on phrasing it has never seen, a fresh set of 41 fault descriptions was written in workshop language (22 English, 14 Hinglish, 5 Hindi in Devanagari) across six appliances, before looking at any retrieval output. Each query was labelled from the repair records' own text, and the labelled file was committed (`0daca20`) **before the first run**. It was then run once with the current ranking. No code, synonym or record was changed afterwards. Five drafted queries with no matching record in the knowledge base (for example "water collecting under the fridge") were left out, because no ranking could answer them.
+
+| Set | Cases | Hit@1 | Hit@3 | Hit@6 | MRR |
+|---|---|---|---|---|---|
+| **Blind v3, appliance picked by the technician** | **41** | **65.9%** | **90.2%** | **92.7%** | **0.778** |
+| Blind v3, appliance detected from the text | 41 | 61.0% | 82.9% | 85.4% | 0.713 |
+
+By language (appliance picked): English Hit@3 20/22, Hinglish 12/14, Hindi 5/5. By appliance, Hit@3 is 100% for fans and microwaves and 86–88% for the rest.
+
+**What it shows:** on unseen phrasing the right record is in the top 3 for 9 queries in 10, which is what Gemini needs to ground its answer. The right record is less often in first place than on the tuned sets, and the four top-3 misses point to the next vocabulary to add: "ice on the pipe" (frosting from low gas), "motor sound but drum not turning", "kadwa/namkeen" (bitter, salty water) and "not cooling but light and motor fine". Full results: [`BLIND_V3_RESULTS.json`](BLIND_V3_RESULTS.json).
+
 ## What the evaluation found, and what changed
 
 | Finding | Change |
