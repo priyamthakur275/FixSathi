@@ -129,10 +129,91 @@ def test_timeout_falls_back_to_next_model(monkeypatch):
 
 def test_health_exposes_cached_models_available(client, monkeypatch):
     from app.integrations.gemini import client as gc
+    gc.COOLDOWN.clear()
     monkeypatch.setattr(gc, 'MODELS_CHECK_CACHE', {'at': 9999999999.0, 'models': ['gemini-4-hydrogen', 'gemini-3.5-flash-lite']})
     r = client.get('/health')
     assert r.status_code == 200
     assert r.json()['ai']['models_available'] == ['gemini-4-hydrogen', 'gemini-3.5-flash-lite']
+
+
+def test_health_omits_models_currently_in_cooldown(client, monkeypatch):
+    import time as _t
+    from app.integrations.gemini import client as gc
+    gc.COOLDOWN.clear()
+    gc.COOLDOWN['gemini-4-hydrogen'] = _t.time() + 120.0
+    monkeypatch.setattr(gc, 'MODELS_CHECK_CACHE', {'at': 9999999999.0, 'models': ['gemini-4-hydrogen', 'gemini-3.5-flash-lite']})
+    try:
+        r = client.get('/health')
+        assert r.status_code == 200
+        assert r.json()['ai']['models_available'] == ['gemini-3.5-flash-lite']
+    finally:
+        gc.COOLDOWN.clear()
+
+
+def test_transient_503_uses_short_cooldown_and_retries_gemini4_once(monkeypatch):
+    import asyncio, time as _t
+    from google.genai import errors as ge
+    from app.integrations.gemini import client as gc
+
+    gc.COOLDOWN.clear()
+    gc.CONSECUTIVE_FAILURES.clear()
+    s = get_settings()
+    monkeypatch.setattr(s, 'gemini_api_key', 'test')
+    monkeypatch.setattr(s, 'gemini_agent_model', 'gemini-4-hydrogen')
+    monkeypatch.setattr(s, 'gemini_agent_fallback_models', 'gemini-3.5-flash-lite')
+    monkeypatch.setattr(s, 'gemini_fast_model', '')
+    monkeypatch.setattr(s, 'gemini_max_retries', 1)
+    monkeypatch.setattr(s, 'gemini_thinking_level', '')
+    monkeypatch.setattr(s, 'gemini_hedge_seconds', 0)
+    async def _noop(*_):
+        return None
+    monkeypatch.setattr(gc.asyncio, 'sleep', _noop)
+
+    calls = []
+
+    class Resp:
+        text = 'ok from h2'; candidates = [object()]; prompt_feedback = None; usage_metadata = None
+
+    class Models:
+        async def generate_content(self, model, contents, config):
+            calls.append(model)
+            if len(calls) == 1:
+                raise ge.ServerError(503, {'error': {'code': 503, 'status': 'UNAVAILABLE', 'message': 'overloaded'}})
+            return Resp()
+
+    g = gc.GeminiClient()
+    g._client = type('C', (), {'aio': type('A', (), {'models': Models()})()})()
+    try:
+        txt, meta = asyncio.run(g.generate_text('diagnosis', 'hi', 'sys'))
+        assert txt == 'ok from h2' and meta.model == 'gemini-4-hydrogen'
+        assert calls == ['gemini-4-hydrogen', 'gemini-4-hydrogen']
+        gc.GeminiClient._record_failure('gemini-4-hydrogen', 'PROVIDER_UNAVAILABLE', None)
+        assert 5.0 < gc.COOLDOWN['gemini-4-hydrogen'] - _t.time() <= 20.0
+    finally:
+        gc.COOLDOWN.clear()
+        gc.CONSECUTIVE_FAILURES.clear()
+
+
+def test_fallback_api_key_rotates_on_billing_or_expiry(monkeypatch):
+    import asyncio
+    from google.genai import errors as ge
+    from app.integrations.gemini import client as gc
+
+    gc.COOLDOWN.clear()
+    gc.CONSECUTIVE_FAILURES.clear()
+    s = get_settings()
+    monkeypatch.setattr(s, 'gemini_api_key', 'primary-key-value-123456')
+    monkeypatch.setattr(s, 'gemini_fallback_api_keys', 'backup-key-value-789012')
+    monkeypatch.setattr(s, 'gemini_agent_model', 'gemini-3.5-flash-lite')
+    monkeypatch.setattr(s, 'gemini_agent_fallback_models', '')
+    monkeypatch.setattr(s, 'gemini_max_retries', 0)
+    monkeypatch.setattr(s, 'gemini_thinking_level', '')
+
+    g = gc.GeminiClient()
+    assert g._active_key() == 'primary-key-value-123456'
+    assert g._rotate_key('BILLING_REQUIRED') is True
+    assert g._active_key() == 'backup-key-value-789012'
+    assert g._rotate_key('BILLING_REQUIRED') is False
 
 
 def test_sample_nameplate_endpoint_returns_png(client):

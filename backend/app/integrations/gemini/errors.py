@@ -32,19 +32,20 @@ class Classified:
                 'provider_message': self.provider_message, 'hint': self.hint}
 
 
-def _configured_key() -> str | None:
+def _configured_keys() -> list[str]:
     try:
         from ...config import get_settings
-        return get_settings().gemini_api_key
+        s = get_settings()
+        keys = [s.gemini_api_key or ''] + [k.strip() for k in (s.gemini_fallback_api_keys or '').split(',')]
+        return [k for k in keys if len(k) >= 8]
     except BaseException:  # noqa: BLE001 - settings may be unavailable (e.g. in isolated unit tests)
-        return None
+        return []
 
 
 def scrub(s: str | None, n: int = 300) -> str | None:
     if not s:
         return s
-    key = _configured_key()
-    if key and len(key) >= 8:  # whatever its format, the configured key itself never leaves the server
+    for key in _configured_keys():  # whatever their format, configured keys never leave the server
         s = s.replace(key, '[redacted]')
     return KEYLIKE.sub('[redacted]', s)[:n]
 

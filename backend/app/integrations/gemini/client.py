@@ -20,14 +20,15 @@ LAST_STATUS: dict = {'ok': None}
 COOLDOWN: dict[str, float] = {}
 CONSECUTIVE_FAILURES: dict[str, int] = {}
 CIRCUIT_BREAKER_THRESHOLD = 2
-CIRCUIT_BREAKER_SECONDS = 300.0  # 5 minutes after 2 consecutive timeouts or 429s
+TRANSIENT_CIRCUIT_BREAKER_THRESHOLD = 3  # 503/timeout needs 3 consecutive failures before 5-min park
+CIRCUIT_BREAKER_SECONDS = 300.0  # 5 minutes after consecutive failures
 CIRCUIT_BREAKER_CODES = frozenset({'QUOTA_EXCEEDED', 'BILLING_REQUIRED', 'AI_TIMEOUT', 'PROVIDER_UNAVAILABLE'})
 MODELS_CHECK_CACHE: dict[str, Any] = {'at': 0.0, 'models': []}
 # A model that is not found stays unavailable (retired or not in the key's tier), so it is skipped for hours, not minutes.
-COOL_CODES = {'QUOTA_EXCEEDED': 60.0, 'BILLING_REQUIRED': CIRCUIT_BREAKER_SECONDS, 'MODEL_NOT_FOUND': 6 * 3600.0, 'PROVIDER_UNAVAILABLE': 60.0, 'AI_TIMEOUT': 60.0}
-# Models that rejected the full JSON schema (SCHEMA_UNSUPPORTED): later calls send the relaxed schema at once instead of
-# spending a failed call first. Live log 21 Nov: every diagnosis on gemini-3.1-flash-lite cost two calls.
-RELAXED_SCHEMA: set[str] = set()
+# Transient 503/timeout uses a short 15 s cooldown so a single slow call does not park gemini-4-hydrogen for 60 s.
+COOL_CODES = {'QUOTA_EXCEEDED': 60.0, 'BILLING_REQUIRED': CIRCUIT_BREAKER_SECONDS, 'MODEL_NOT_FOUND': 6 * 3600.0, 'PROVIDER_UNAVAILABLE': 15.0, 'AI_TIMEOUT': 15.0}
+# Models that rejected the full JSON schema (SCHEMA_UNSUPPORTED): pre-seed gemini-4-hydrogen to avoid a wasted 400 round-trip on cold start.
+RELAXED_SCHEMA: set[str] = {'gemini-4-hydrogen'}
 QUOTA_RETRY_MAX_WAIT = 20.0  # a quota that resets later than this (e.g. a daily limit) is not retried: the retry cannot succeed
 # Errors after which the next configured model is tried instead of failing the request.
 FAILOVER_CODES = ('QUOTA_EXCEEDED', 'BILLING_REQUIRED', 'MODEL_NOT_FOUND', 'SCHEMA_UNSUPPORTED', 'PROVIDER_UNAVAILABLE', 'AI_TIMEOUT', 'NETWORK_ERROR')
@@ -76,11 +77,41 @@ class CallResult(BaseModel):
     output_tokens: int | None = None
 
 
+KEY_ROTATE_CODES = frozenset({'BILLING_REQUIRED', 'INVALID_API_KEY', 'PERMISSION_DENIED', 'QUOTA_EXCEEDED'})
+
+
 class GeminiClient:
     def __init__(self, client: Any | None = None):
         self._client = client
         self._injected = client is not None
         self._beta: Any | None = None
+        self._key_idx = 0
+
+    def _api_keys(self) -> list[str]:
+        s = get_settings()
+        raw = [s.gemini_api_key or ''] + [k.strip() for k in (s.gemini_fallback_api_keys or '').split(',')]
+        return list(dict.fromkeys(k for k in raw if k))
+
+    def _active_key(self) -> str | None:
+        keys = self._api_keys()
+        if not keys:
+            return None
+        return keys[self._key_idx % len(keys)]
+
+    def _rotate_key(self, reason: str) -> bool:
+        if self._injected:
+            return False
+        keys = self._api_keys()
+        if len(keys) <= 1 or self._key_idx + 1 >= len(keys):
+            return False
+        self._key_idx += 1
+        self._client = None
+        self._beta = None
+        COOLDOWN.clear()
+        CONSECUTIVE_FAILURES.clear()
+        LAST_429.clear()
+        log(logger, 'gemini_key_rotated', logging.WARNING, key_slot=self._key_idx, reason=reason)
+        return True
 
     @property
     def configured(self) -> bool:
@@ -105,7 +136,7 @@ class GeminiClient:
             if s.google_genai_use_vertexai:
                 self._client = genai.Client(vertexai=True, project=s.google_cloud_project, location=s.google_cloud_region, http_options=opts)
             else:
-                self._client = genai.Client(api_key=s.gemini_api_key, http_options=opts)
+                self._client = genai.Client(api_key=self._active_key(), http_options=opts)
         return self._client
 
     @property
@@ -120,7 +151,7 @@ class GeminiClient:
                 return self.raw
             if not s.ai_configured:
                 raise AIUnavailable('Gemini is not configured on the server (GEMINI_API_KEY is missing).')
-            self._beta = genai.Client(api_key=s.gemini_api_key, http_options=types.HttpOptions(api_version='v1beta', timeout=int(s.gemini_timeout_seconds * 1000)))
+            self._beta = genai.Client(api_key=self._active_key(), http_options=types.HttpOptions(api_version='v1beta', timeout=int(s.gemini_timeout_seconds * 1000)))
         return self._beta
 
     async def speech(self, text: str, voice: str, direction: str | None = None) -> tuple[bytes, CallResult]:
@@ -195,7 +226,8 @@ class GeminiClient:
             n = CONSECUTIVE_FAILURES.get(model, 0) + 1
             CONSECUTIVE_FAILURES[model] = n
             base = COOL_CODES.get(code, 60.0)
-            if code in CIRCUIT_BREAKER_CODES and n >= CIRCUIT_BREAKER_THRESHOLD:
+            thresh = TRANSIENT_CIRCUIT_BREAKER_THRESHOLD if code in ('PROVIDER_UNAVAILABLE', 'AI_TIMEOUT') else CIRCUIT_BREAKER_THRESHOLD
+            if code in CIRCUIT_BREAKER_CODES and n >= thresh:
                 base = max(base, CIRCUIT_BREAKER_SECONDS)
             wait_s = max(retry_after or 0.0, base)
             COOLDOWN[model] = time.time() + min(wait_s, max(3600.0, base))
@@ -224,6 +256,9 @@ class GeminiClient:
                 self._record_failure(model, c.code, c.retry_after)
                 if c.code in QUOTA_CODES:
                     LAST_429[model] = time.time()
+                if c.code == 'PROVIDER_UNAVAILABLE' and not last_resort and attempt == 0 and model.startswith('gemini-4'):
+                    await asyncio.sleep(random.uniform(0.3, 0.6))
+                    continue
                 if c.code in FAILOVER_CODES and not last_resort:
                     pass  # fall through to raise: a fallback model is available
                 elif c.code == 'QUOTA_EXCEEDED' and (c.retry_after or 0) > QUOTA_RETRY_MAX_WAIT:
@@ -339,6 +374,8 @@ class GeminiClient:
                 last = e
                 if e.code in FAILOVER_CODES and i < len(models) - 1:
                     continue
+                if e.code in KEY_ROTATE_CODES and self._rotate_key(e.code):
+                    return await self._try_models(op, configured, configured, contents, cfg_kw, final=final)
                 raise
         raise last  # pragma: no cover
 
@@ -469,7 +506,8 @@ def get_gemini() -> GeminiClient:
 
 
 def get_cached_models_available() -> list[str]:
-    return list(MODELS_CHECK_CACHE.get('models') or [])
+    now = time.time()
+    return [m for m in (MODELS_CHECK_CACHE.get('models') or []) if COOLDOWN.get(m, 0) <= now]
 
 
 async def probe_available_models(force: bool = False) -> list[str]:

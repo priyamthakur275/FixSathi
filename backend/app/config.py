@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = 14
 
     gemini_api_key: str | None = None
+    gemini_fallback_api_keys: str | None = None  # optional comma-separated backup keys tried if primary key hits billing/expiry/daily quota
     google_genai_use_vertexai: bool = False
     google_cloud_project: str | None = None
     google_cloud_region: str = 'asia-south1'
