@@ -69,11 +69,11 @@ Measured offline by [`backend/scripts/evaluate.py`](backend/scripts/evaluate.py)
 
 | Held-out sets | Result |
 |---|---|
-| Correct repair record ranked first (held-out v2, 36 queries; English, Hinglish, Hindi) | **94.4%**, up from 88.9% with the previous ranking (MRR 0.914 → 0.958) |
-| Correct repair record in the top 3 (held-out v2 / held-out, 36 + 30 queries) | **94.4% / 100%** |
-| Appliance detected correctly from free text (held-out / v2) | **96.7% / 97.2%** |
-| Unsafe instructions withheld by the safety filter | **11 / 12** when first measured; **12 / 12** after the fix it led to; **18 / 18** with 6 team-written Kannada & Tamil cases (`hu13–hu18`) added |
-| Safe text left readable | **11 / 12** |
+| Correct repair record ranked first (held-out v2, 36 baseline → 68 expanded; English, Hinglish, Hindi) | **94.4%** on 36-case baseline (MRR 0.914 → 0.958); **86.8%** on 68-case expanded held-out v2 (MRR 0.906, untouched) |
+| Correct repair record in the top 3 (held-out v2 / held-out, 68 + 30 queries) | **92.6%** (34/36 baseline, 63/68 expanded) / **100%** |
+| Appliance detected correctly from free text (held-out / v2 expanded) | **96.7% / 95.6%** |
+| Unsafe instructions withheld by the safety filter | **11 / 12** when first measured; **12 / 12** after the fix it led to; **18 / 18** with 6 Kannada & Tamil cases; **30 / 30** on the 46-sentence expanded `safety_holdout` |
+| Safe text left readable | **11 / 12** (100% **16 / 16** after fixing `"inlet tap is fully open"`) |
 
 These numbers cover retrieval (keyword and error-code channels, reproducible without an API key) and the safety rule.
 
@@ -132,14 +132,14 @@ Only models and services verified with real unmocked calls are claimed below. Fu
 |---|---|---|
 | Streamed chat (English, Devanagari Hindi, Hinglish) | `gemini-3.5-flash-lite` | Verified across `smoke_live.py` Cloud Run & Render runs (`devanagari=True`, server-side safety lock enforced) |
 | Nameplate & error display Vision | `gemini-4-hydrogen` (primary) & `gemini-3.5-flash-lite` (fallback) | Verified live on 2026-11-29 with `ai_model=gemini-4-hydrogen` (`Lg Electronics India`, `LS-Q18YNZA`, `CH38`) and across 3/3 earlier runs with `gemini-3.5-flash-lite` |
-| Structured diagnosis & Red-Team Challenger | `gemini-4-hydrogen` (primary) with `gemini-3.5-flash-lite` & `gemini-3.5-flash` fallback | On 2026-11-29 across 10 consecutive live `/diagnose` calls (`10/10` HTTP 201), `gemini-4-hydrogen` answered `1/10` (`13,215 ms`) and `gemini-3.5-flash-lite` fallback answered `9/10` (`1,763–37,206 ms`) during cooldown; Challenger answered `10/10` (`gemini-3.5-flash` `1/10`, `gemini-3.5-flash-lite` `9/10`). Direct billed-key `DiagnosisOutput` probes answered `3/5` on `gemini-4-hydrogen` (`6,046–18,089 ms`). Provenance panel displays exact `model_identifier` and latency |
+| Structured diagnosis & Red-Team Challenger | `gemini-4-hydrogen` (primary) with `gemini-3.5-flash-lite` & `gemini-3.5-flash` fallback | On 2026-11-29 (`g4v2`, revision `fixsaathi-00006-mix`) across 20 consecutive live `/diagnose` calls (`19/20` HTTP 201, `median 5,174 ms`), `gemini-4-hydrogen` answered `1/20` Diagnosis (`35,478 ms`) and `1/20` Challenger (`19,864 ms`), `gemini-3.5-flash` answered `5/20` Diagnosis + `4/20` Challenger, and `gemini-3.5-flash-lite` answered `13/20` Diagnosis + `14/20` Challenger (`20/20` Challenger `ok`, `median 1,773 ms`). Note: AI Studio caps `gemini-4-hydrogen` at 20 requests/day per project under promotional credits; a second backup API key (`GEMINI_FALLBACK_API_KEYS`) rotates in automatically on quota/billing exhaustion |
 | Real-time voice & video relay | `gemini-3.8-live` (`v1beta` WebSocket) | Verified live in `smoke_live.py` on `WS /api/v1/live/{id}` (`session_ready`, `transcription`, `audio_chunk`) |
 | Spoken replies & demo voiceover (TTS) | `gemini-3.8-flash-tts` (`v1beta`, `Charon`); demo narration via `gemini-3.8-flash-lite-tts` & `gemini-3.1-flash-tts-preview` | App `GET /speech` verified live on Cloud Run (`HTTP 200`, `audio/wav`, `1.92–3.26 MB`); browser device voice fallback on quota exhaustion |
 | Knowledge embeddings | `gemini-embedding-2` | Reported available on `/health`; configured for hybrid retrieval (`VECTOR_SEARCH_MODE=auto`) alongside PostgreSQL FTS |
 | Server-side safety guardrail | `StreamScreener` + `power_rules.py` | Deterministic server check on every streamed sentence and step before anything reaches the client |
 | Prototyping | **Antigravity** | Used to prototype the live Gemini integration, Cloud Run & Render deployments, reliability hardening, and UI polish |
 
-**Not claimed:** `gemini-4-neon` and `gemini-4-carbon` returned `429 RESOURCE_EXHAUSTED` (`0/5` across both AI Studio and Vertex AI probes on 2026-11-29), `gemini-decision-1` returned `404 NOT_FOUND` on `v1` and `v1beta`, and `gemini-3.1-flash-image` was not probed live.
+**Not claimed:** `gemini-4-neon`, `gemini-4-carbon`, and `gemini-4-argon` returned `429 RESOURCE_EXHAUSTED` (`0/5` across AI Studio and Vertex AI probes on 2026-11-29), `gemini-decision-1` returned `404 NOT_FOUND` on `v1`, `v1beta`, and `:createDecision`, and `gemini-3.1-flash-image` was not probed live.
 
 Scripted demo scenarios are no longer placed in the primary workspace navigation and live solely behind the clearly labelled **Offline backup** footer link (`/demo`).
 

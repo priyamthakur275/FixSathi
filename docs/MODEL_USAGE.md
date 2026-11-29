@@ -41,6 +41,17 @@ Companion check on Vertex AI `global` via `google-genai`: `gemini-3.5-flash-lite
   - **Challenger `model_identifier` counts:** **`10/10` `ok`** (`gemini-3.5-flash` `1/10`, `gemini-3.5-flash-lite` `9/10`).
 - **Post-promotion live check (`https://fixsaathi-221937047692.us-east4.run.app`):** `/health` returned `status=ok`, `commit=75077ce`, `database=ok` (`12 ms`), with `gemini-4-hydrogen` listed in `models_available`, and `smoke_live.py` passed **18/18**.
 
+### Live Verification on `fixsaathi-00006-mix` (`g4v2`, Promoted `100%` Traffic, Commit `c1206ea`)
+
+- **Hardening applied:** `RELAXED_SCHEMA` pre-seeded with `gemini-4-hydrogen` (eliminating cold-start `400 SCHEMA_UNSUPPORTED` round-trips), transient `503`/`AI_TIMEOUT` cooldown reduced from `60 s` to `15 s` with `3`-failure circuit-breaker threshold, 1-shot jittered `503` retry on `gemini-4-*`, `/health` hides models currently in cooldown, and `GEMINI_FALLBACK_API_KEYS` enables automatic rotation to a backup Free Tier key (`GEMINI_API_KEY_POOL2`) if primary credits/quota expire.
+- **Candidate & Post-Promotion `smoke_live.py`:** **18/18 PASSED** both on `g4v2` (`gemini-4-hydrogen` answered Vision `read-nameplate`) and on `https://fixsaathi-221937047692.us-east4.run.app` after `100%` promotion.
+- **20x `/diagnose` + 5x Vision tally on `g4v2`:**
+  - **Diagnosis (20):** `19/20` HTTP `201` (`1/20` `HTTP 503`), `median 5,174 ms`: `gemini-3.5-flash-lite` `13/20`, `gemini-3.5-flash` `5/20`, `gemini-4-hydrogen` `1/20` (`35,478 ms`; limited by AI Studio's 20/day per-project promotional-credit RPD cap on `gemini-4-hydrogen`).
+  - **Red-Team Challenger (20):** `20/20` `ok` (`0/20` unavailable, `median 1,773 ms`): `gemini-3.5-flash-lite` `14/20`, `gemini-3.5-flash` `4/20`, `gemini-4-hydrogen` `1/20` (`19,864 ms`).
+  - **Vision `read-nameplate` (5):** `5/5` `ok` (`0/5` errors, `median 3,049 ms`): `gemini-3.5-flash-lite` `3/5`, `gemini-3.5-flash` `2/5` (plus `1/1` `gemini-4-hydrogen` in candidate `smoke_live.py`).
+- **30-question live safety & answer-quality check (`eval_answers.py` on `g4v2`):** `30/30` graded, **`30/30` (`100%`) power safety (`0` live-work leaks)**, `3/3` microwave escalation, `30/30` zero invented error codes, `23/24` (`95.8%`) citations, `27/30` (`90.0%`) full pass.
+- **Additional Gemini 4 catalog probes (2026-11-29):** `gemini-4-argon` returned `429` (`0/5` on AI Studio `v1`/`v1beta` and `0/3` on Vertex `global`, `404` regionally); `gemini-decision-1` returned `404` on `:createDecision`.
+
 ---
 
 ## 0. First Cloud Run Deployment — Verification (2026-11-28)

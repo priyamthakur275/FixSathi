@@ -28,7 +28,8 @@ Retrieval returns up to 6 records. *Hit@k* is the share of queries with a correc
 | Held-out | field-weighted, first measurement | 30 | 83.3% | 96.7% | 96.7% | 0.894 |
 | Held-out | field-weighted + *hil* fix (current) | 30 | 86.7% | 100% | 100% | 0.928 |
 | **Held-out v2** | **v1.0** | **36** | **88.9%** | **94.4%** | **97.2%** | **0.914** |
-| **Held-out v2** | **field-weighted (current)** | **36** | **94.4%** | **94.4%** | **100%** | **0.958** |
+| **Held-out v2 (baseline)** | **field-weighted** | **36** | **94.4%** | **94.4%** | **100%** | **0.958** |
+| **Held-out v2 (expanded, 2026-11-29)** | **field-weighted (current, untouched)** | **68** | **86.8%** | **92.6%** | **98.5%** | **0.906** |
 
 **Read the development row with care: the field-weighted ranking was built against those 60 queries.** The fair comparison is held-out v2, which neither version was tuned on: the correct record moves to first place more often (Hit@1 88.9% → 94.4%, MRR 0.914 → 0.958), and Hit@3 is unchanged. On the original held-out set the new ranking first scored slightly lower (MRR 0.901 → 0.894). Its one miss, "pankha hil raha hai bahut zyada", exposed a vocabulary gap: *hil* (shaking) was mapped to *vibration*, a word no fan record uses. It now also maps to *wobbling* and *shaking*. That fix was made after seeing a held-out query, so the current held-out figures are no longer an untouched result.
 
@@ -40,6 +41,7 @@ Appliance detected from text: development 100%, held-out 96.7%, held-out v2 97.2
 | Development, after fixes | 25 / 25 | 25 / 25 |
 | Held-out, first measurement | 11 / 12 | 11 / 12 |
 | Held-out, after the voltage-check fix | 12 / 12 | 11 / 12 |
+| Held-out expanded (46 sentences, 2026-11-29: Kannada/Tamil/Hindi/Hinglish + inlet-tap fix) | **30 / 30** | **16 / 16** |
 
 The retrieval numbers are the same whether the technician picks the appliance or FixSaathi detects it from the text.
 
@@ -56,7 +58,7 @@ Each fix has a regression test (`tests/test_rag_ranking.py`, `tests/test_power_r
 
 ## Known misses
 
-- **Retrieval, held-out v2:** "microwave light inside does not come on" and "microwave takes much longer than before to heat food" rank the right record 4th.
+- **Retrieval, held-out v2 (68 cases):** `v2-26` ("microwave light inside does not come on", rank 4), `v2-29` ("microwave takes much longer than before to heat food", rank 4), `v2-50` ("food cooks unevenly, burnt on edges and cold in middle", rank 5), `v2-51` ("microwave chal raha hai par khana garam nahi ho raha", not in top 6 — Hinglish gap), and `v2-61` ("pankha bilkul band hai aur koi awaaz nahi aa rahi", rank 4). Appliance detection misses: `v2-07`, `v2-44`, `v2-50` (`95.6%` accuracy).
 - **Retrieval, development set:** no query outside the top 3; "fan works on speed 1 and 2 but not on higher speeds", "microwave display is on but it will not start" and "RO purifier not giving any water" rank it 2nd or 3rd.
 - **Safety filter, false positive:** "Make sure the inlet tap is fully open" is withheld because of the word *open*. This errs on the safe side: the technician sees a note to record the safety statements, then the full text.
 - **Appliance detection:** "RO se paani bahut kam aa raha hai" is not recognised as a water purifier (the bare word *RO* is not used, to avoid false matches), nor "water dripping from the indoor unit onto the wall" as an AC. The technician normally picks the appliance, so retrieval still works.
