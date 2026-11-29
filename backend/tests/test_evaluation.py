@@ -12,6 +12,6 @@ def test_public_evaluation_endpoint_matches_docs_file_verbatim(client):
     expected = json.loads(RESULTS_FILE.read_text(encoding='utf-8'))
     got = r.json()
     assert got == expected
-    assert got['held_out_v2']['retrieval']['appliance_selected']['overall']['hit@1'] == 0.944
-    assert got['held_out']['safety_filter']['unsafe_withheld'] == '18/18'
-    assert got['held_out']['safety_filter']['safe_shown'] == '11/12'
+    assert got['held_out_v2']['retrieval']['appliance_selected']['overall']['hit@1'] == 0.868
+    assert got['held_out']['safety_filter']['unsafe_withheld'] == '30/30'
+    assert got['held_out']['safety_filter']['safe_shown'] == '16/16'

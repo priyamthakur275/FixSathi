@@ -22,19 +22,18 @@ describe('EvaluationPage', () => {
     render(<MemoryRouter><EvaluationPage /></MemoryRouter>)
 
     expect(await screen.findByText('Retrieval & Safety Evaluation')).toBeTruthy()
-    expect(screen.getByText('18/18')).toBeTruthy()
-    expect(screen.getByText('11/12')).toBeTruthy()
-    expect(screen.getByText(/hs08/)).toBeTruthy()
-    expect(screen.getAllByText('94.4%').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('raw 0.944').length).toBeGreaterThan(0)
-    expect(screen.getByText('0.958')).toBeTruthy()
+    expect(screen.getByText('30/30')).toBeTruthy()
+    expect(screen.getByText('16/16')).toBeTruthy()
+    expect(screen.getAllByText('92.6%').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('raw 0.926').length).toBeGreaterThan(0)
+    expect(screen.getByText('0.906')).toBeTruthy()
     expect(screen.getAllByText(/v2-26/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/v2-29/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/v2-07/).length).toBeGreaterThan(0)
     expect(screen.getByText(/h28/)).toBeTruthy()
 
     await u.click(screen.getByRole('button', { name: 'Auto-detected' }))
-    expect(screen.getAllByText('94.4%').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('92.6%').length).toBeGreaterThan(0)
   })
 
   it('shows retry error state when evaluation fetch fails', async () => {
@@ -47,6 +46,6 @@ describe('EvaluationPage', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Could not load')
     await u.click(screen.getByRole('button', { name: 'Try again' }))
     expect(spy).toHaveBeenCalledTimes(2)
-    expect(await screen.findByText('18/18')).toBeTruthy()
+    expect(await screen.findByText('30/30')).toBeTruthy()
   })
 })
