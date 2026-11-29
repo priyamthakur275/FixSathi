@@ -5,6 +5,7 @@ import { Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react'
 import { Emblem, Wordmark } from '../components/common/Logo'
 import { LockDemo } from '../components/repair/LockDemo'
 import { useAuth } from '../context/AuthContext'
+import { systemService, type EvaluationResults } from '../services'
 import { apiBase, type ApiError } from '../services/api'
 
 
@@ -17,14 +18,20 @@ export default function LoginPage() {
   const [showPw, setShowPw] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [wakingServer, setWakingServer] = useState(false)
+  const [evalData, setEvalData] = useState<EvaluationResults | null>(null)
 
   useEffect(() => {
     let live = true
     const ctl = new AbortController()
     const slow = setTimeout(() => { if (live) setWakingServer(true) }, 1400)
     fetch(`${apiBase}/health`, { signal: ctl.signal }).catch(() => undefined).finally(() => { clearTimeout(slow); if (live) setWakingServer(false) })
+    systemService.evaluation().then(d => { if (live) setEvalData(d) }).catch(() => undefined)
     return () => { live = false; clearTimeout(slow); ctl.abort() }
   }, [])
+  const rawHit1 = evalData?.held_out_v2?.retrieval?.appliance_selected?.overall?.['hit@1']
+  const hit1Pct = typeof rawHit1 === 'number' ? `${(rawHit1 * 100).toFixed(1)}%` : '86.8%'
+  const unsafeSlash = evalData?.held_out?.safety_filter?.unsafe_withheld ?? '30/30'
+  const unsafeWords = unsafeSlash.replace('/', ' of ')
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setErr(null)
     try {
@@ -52,8 +59,8 @@ export default function LoginPage() {
           {/* Figures from docs/EVALUATION.md (held-out v2 Hit@1; held-out safety set). 189 of the 377 records come from manufacturer
               documentation; the rest are labelled unverified, so they are "sourced", not "verified". */}
           <dl className="mt-8 grid grid-cols-3 gap-4">
-            <div><dt className="text-xs text-ink-3">Right record ranked first</dt><dd className="num font-display mt-1 text-[22px]">94.4%</dd></div>
-            <div><dt className="text-xs text-ink-3">Unsafe steps withheld</dt><dd className="num font-display mt-1 text-[22px]">18 of 18</dd></div>
+            <div><dt className="text-xs text-ink-3">Right record ranked first</dt><dd className="num font-display mt-1 text-[22px]">{hit1Pct}</dd></div>
+            <div><dt className="text-xs text-ink-3">Unsafe steps withheld</dt><dd className="num font-display mt-1 text-[22px]">{unsafeWords}</dd></div>
             <div><dt className="text-xs text-ink-3">Sourced repair records</dt><dd className="num font-display mt-1 text-[22px]">377</dd></div>
           </dl>
           <p className="mt-3"><Link to="/evaluation" className="text-xs font-medium text-accent hover:underline">View full evaluation results →</Link></p>
@@ -68,8 +75,8 @@ export default function LoginPage() {
             <Wordmark height={22} />
             <p className="text-sm font-medium text-ink-2">The repair copilot that won&apos;t let you open a live appliance.</p>
             <div className="mt-1 grid w-full grid-cols-3 gap-2 rounded-xl border border-line bg-surface p-2.5 text-center">
-              <div><span className="num font-display block text-base">94.4%</span><span className="text-[11px] text-ink-3">Top-1 match</span></div>
-              <div><span className="num font-display block text-base">18/18</span><span className="text-[11px] text-ink-3">Unsafe locked</span></div>
+              <div><span className="num font-display block text-base">{hit1Pct}</span><span className="text-[11px] text-ink-3">Top-1 match</span></div>
+              <div><span className="num font-display block text-base">{unsafeSlash}</span><span className="text-[11px] text-ink-3">Unsafe locked</span></div>
               <div><span className="num font-display block text-base">377</span><span className="text-[11px] text-ink-3">Repair records</span></div>
             </div>
             <Link to="/evaluation" className="inline-flex min-h-[44px] items-center text-xs font-medium text-accent hover:underline">View full evaluation results →</Link>
