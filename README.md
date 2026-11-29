@@ -126,20 +126,20 @@ flowchart TD
 
 ## Built with Google (Proven Usage)
 
-Only models and services verified with real unmocked calls are claimed below. The figures come from 3/3 consecutive `smoke_live.py` passes on 2026-11-28 against the first Cloud Run deployment and a Render deployment of the same app (full probe history in [docs/MODEL_USAGE.md](docs/MODEL_USAGE.md)). The current live app runs the same code; on 2026-11-29 its `/health` listed the same models as available, a diagnosis returned cited faults in 3.9 s, and a locked chat request had its power steps withheld.
+Only models and services verified with real unmocked calls are claimed below. Full probe tables and live verification logs are in [docs/MODEL_USAGE.md](docs/MODEL_USAGE.md), including the **2026-11-29** update on the live Cloud Run service (<https://fixsaathi-221937047692.us-east4.run.app>, revision `fixsaathi-00004-cif`, commit `75077ce`), where `GEMINI_AGENT_MODEL=gemini-4-hydrogen` is active with `gemini-3.5-flash-lite,gemini-3.5-flash` fallback (`18/18` `smoke_live.py` passes before and after traffic promotion).
 
 | Role | Proven Model / Service | Verified Live Behavior |
 |---|---|---|
-| Streamed chat (English, Devanagari Hindi, Hinglish) | `gemini-3.5-flash-lite` | Verified in 3/3 Cloud Run runs & Render runs (`devanagari=True`, server-side safety lock enforced) |
-| Nameplate & error display Vision | `gemini-3.5-flash-lite` | Verified in 3/3 Cloud Run runs & Render runs (`LG LS-Q18YNZA` + `CH38`, matched 5 KB records) |
-| Structured diagnosis & Red-Team Challenger | `gemini-3.5-flash-lite` | Verified in 3/3 Cloud Run runs (`2,022–2,560 ms`, 3 faults; Challenger `ok/True`, `594–636 ms`) & Render (`3,001 ms`; `962 ms`); provenance panel displays `model_identifier` and latency |
-| Real-time voice & video relay | `gemini-3.8-live` (`v1beta` WebSocket) | Verified live in 3/3 Cloud Run runs & Render runs on `WS /api/v1/live/{id}` (`session_ready`, `transcription`, `audio_chunk`) |
-| Spoken replies & demo voiceover (TTS) | `gemini-3.8-flash-tts` (`v1beta`, `Charon`); demo narration via `gemini-3.8-flash-lite-tts` & `gemini-3.1-flash-tts-preview` | App `GET /speech` verified live in 3/3 Cloud Run runs (`HTTP 200`, `audio/wav`, `1.98–2.17 MB`); Render key hit Free Tier TTS quota (`HTTP 503` -> browser device voice fallback); demo narration switched to lite/preview after `gemini-3.8-flash-tts` hit its 10/day Free Tier cap |
-| Knowledge embeddings | `gemini-embedding-2` | Reported available on Cloud Run & Render `/health`; configured for hybrid retrieval (`VECTOR_SEARCH_MODE=auto`) alongside PostgreSQL FTS |
+| Streamed chat (English, Devanagari Hindi, Hinglish) | `gemini-3.5-flash-lite` | Verified across `smoke_live.py` Cloud Run & Render runs (`devanagari=True`, server-side safety lock enforced) |
+| Nameplate & error display Vision | `gemini-4-hydrogen` (primary) & `gemini-3.5-flash-lite` (fallback) | Verified live on 2026-11-29 with `ai_model=gemini-4-hydrogen` (`Lg Electronics India`, `LS-Q18YNZA`, `CH38`) and across 3/3 earlier runs with `gemini-3.5-flash-lite` |
+| Structured diagnosis & Red-Team Challenger | `gemini-4-hydrogen` (primary) with `gemini-3.5-flash-lite` & `gemini-3.5-flash` fallback | On 2026-11-29 across 10 consecutive live `/diagnose` calls (`10/10` HTTP 201), `gemini-4-hydrogen` answered `1/10` (`13,215 ms`) and `gemini-3.5-flash-lite` fallback answered `9/10` (`1,763–37,206 ms`) during cooldown; Challenger answered `10/10` (`gemini-3.5-flash` `1/10`, `gemini-3.5-flash-lite` `9/10`). Direct billed-key `DiagnosisOutput` probes answered `3/5` on `gemini-4-hydrogen` (`6,046–18,089 ms`). Provenance panel displays exact `model_identifier` and latency |
+| Real-time voice & video relay | `gemini-3.8-live` (`v1beta` WebSocket) | Verified live in `smoke_live.py` on `WS /api/v1/live/{id}` (`session_ready`, `transcription`, `audio_chunk`) |
+| Spoken replies & demo voiceover (TTS) | `gemini-3.8-flash-tts` (`v1beta`, `Charon`); demo narration via `gemini-3.8-flash-lite-tts` & `gemini-3.1-flash-tts-preview` | App `GET /speech` verified live on Cloud Run (`HTTP 200`, `audio/wav`, `1.92–3.26 MB`); browser device voice fallback on quota exhaustion |
+| Knowledge embeddings | `gemini-embedding-2` | Reported available on `/health`; configured for hybrid retrieval (`VECTOR_SEARCH_MODE=auto`) alongside PostgreSQL FTS |
 | Server-side safety guardrail | `StreamScreener` + `power_rules.py` | Deterministic server check on every streamed sentence and step before anything reaches the client |
 | Prototyping | **Antigravity** | Used to prototype the live Gemini integration, Cloud Run & Render deployments, reliability hardening, and UI polish |
 
-**Not claimed:** `gemini-4-neon` and `gemini-4-carbon` returned `429 RESOURCE_EXHAUSTED` (0/3) on the sprint API key, `gemini-4-hydrogen` answered 0/3 probes under 8 s, `gemini-decision-1` returned `404 NOT_FOUND` on `v1beta`, and `gemini-3.1-flash-image` was not probed live.
+**Not claimed:** `gemini-4-neon` and `gemini-4-carbon` returned `429 RESOURCE_EXHAUSTED` (`0/5` across both AI Studio and Vertex AI probes on 2026-11-29), `gemini-decision-1` returned `404 NOT_FOUND` on `v1` and `v1beta`, and `gemini-3.1-flash-image` was not probed live.
 
 Scripted demo scenarios are no longer placed in the primary workspace navigation and live solely behind the clearly labelled **Offline backup** footer link (`/demo`).
 

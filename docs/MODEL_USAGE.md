@@ -1,6 +1,47 @@
 # Measured Gemini Model Usage
 
-> **Where these were measured.** Sections 0 to 2 were measured on 2026-11-27 and 2026-11-28 against the first Cloud Run deployment (project `geminisprints26blr-3820`, now retired) and a Render deployment of the same app. On 2026-11-29 the submitted commit `75077ce` was redeployed unchanged to the current live service, <https://fixsaathi-221937047692.us-east4.run.app> (Neon PostgreSQL 16). There, `/health` lists the same models as available, a cited diagnosis returned in 3.9 s, and a locked chat stream withheld its power steps. The older URLs below are kept as the record of where each number came from; they no longer answer.
+> **Where these were measured.** The **2026-11-29 Gemini 4 on the live app** section below was measured directly against the active Cloud Run deployment, <https://fixsaathi-221937047692.us-east4.run.app> (project `fixsaathi-516006`, region `us-east4`, Neon PostgreSQL 16, commit `75077ce`). Sections 0 to 2 below it record earlier measurements from 2026-11-27 and 2026-11-28.
+
+## 2026-11-29 Gemini 4 on the live app
+
+On **2026-11-29**, we probed both AI Studio (`generativelanguage.googleapis.com`) and Vertex AI (`aiplatform.googleapis.com` on project `fixsaathi-516006`), deployed a zero-traffic candidate revision (`fixsaathi-00004-cif`, tag `g4c`) with `GEMINI_AGENT_MODEL=gemini-4-hydrogen`, `GEMINI_AGENT_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-3.5-flash`, `GEMINI_FAST_MODEL=gemini-3.5-flash-lite`, `GEMINI_DIAGNOSIS_TIMEOUT_SECONDS=22`, and `GEMINI_CHALLENGER_TIMEOUT_SECONDS=12` (zero application code changes; commit `75077ce`), verified `18/18` in `smoke_live.py` plus 10 consecutive `/diagnose` calls, and promoted `fixsaathi-00004-cif` to **100% live traffic**.
+
+### Route A — AI Studio Key Probes (`max_output_tokens=16`, 5 calls each)
+
+| Model | API Version | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | `< 8 s` Rate |
+|---|---|---|---|---|---|---|---|
+| `gemini-4-hydrogen` | `v1` | Timeout (`10,138 ms`) | `200` (`8,871 ms`) | `200` (`4,401 ms`) | Timeout (`10,067 ms`) | `503` (`1,501 ms`) | **1/5** (`2/5` HTTP 200) |
+| `gemini-4-hydrogen` | `v1beta` | `503` (`3,481 ms`) | `503` (`2,559 ms`) | Timeout (`10,081 ms`) | `200` (`1,241 ms`) | `200` (`2,298 ms`) | **2/5** |
+| `gemini-4-neon` | `v1` | `429` (`220 ms`) | `429` (`141 ms`) | `429` (`371 ms`) | `429` (`164 ms`) | `429` (`431 ms`) | **0/5** |
+| `gemini-4-neon` | `v1beta` | `429` (`321 ms`) | `429` (`157 ms`) | `429` (`159 ms`) | `429` (`172 ms`) | `429` (`154 ms`) | **0/5** |
+| `gemini-4-carbon` | `v1` | `429` (`182 ms`) | `429` (`139 ms`) | `429` (`192 ms`) | `429` (`350 ms`) | `429` (`170 ms`) | **0/5** |
+| `gemini-4-carbon` | `v1beta` | `429` (`183 ms`) | `429` (`138 ms`) | `429` (`165 ms`) | `429` (`190 ms`) | `429` (`183 ms`) | **0/5** |
+
+On the billed `GEMINI_API_KEY` in `fixsaathi-516006`, 5 consecutive structured `DiagnosisOutput` JSON calls to `gemini-4-hydrogen` (with FixSaathi's `_relax_schema` active and `thinking_level=LOW`) returned **3/5 HTTP 200** (`6,046 ms`, `18,089 ms`, `7,296 ms`; zero `429` errors) and **2/5 transient `503 UNAVAILABLE`**.
+
+### Route B — Vertex AI Probes (`fixsaathi-516006`, `max_output_tokens=16`, 5 calls each)
+
+| Model | Region | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | `< 8 s` Rate |
+|---|---|---|---|---|---|---|---|
+| `gemini-4-hydrogen` | `global` | `200` (`1,557 ms`) | `200` (`1,026 ms`) | `200` (`1,186 ms`) | `429` (`6,487 ms`) | `200` (`1,198 ms`) | **4/5** |
+| `gemini-4-neon` | `global` | `429` (`7,101 ms`) | `429` (`6,344 ms`) | `429` (`5,967 ms`) | `429` (`6,323 ms`) | `429` (`5,529 ms`) | **0/5** |
+| `gemini-4-carbon` | `global` | `429` (`7,366 ms`) | `429` (`5,900 ms`) | `429` (`6,892 ms`) | `429` (`5,504 ms`) | `429` (`5,703 ms`) | **0/5** |
+| `gemini-4-hydrogen`, `neon`, `carbon` | `us-central1`, `us-east4`, `asia-south1` | `404` | `404` | `404` | `404` | `404` | **0/5** (not published regionally) |
+
+Companion check on Vertex AI `global` via `google-genai`: `gemini-3.5-flash-lite` (`OK`, `963 ms`), `gemini-embedding-2` (`OK`, `485 ms`), and `gemini-3.8-flash-tts` (`OK`, `1,888 ms`) succeeded, whereas `gemini-3.8-live` failed (`1008 Publisher model .../models/gemini-3.8-live was not found`), and sustained `DiagnosisOutput` probes on Vertex `global` hit `429 RESOURCE_EXHAUSTED`. Therefore **Route A** (billed `GEMINI_API_KEY` on `generativelanguage.googleapis.com`, keeping `gemini-3.8-live` intact) was selected.
+
+### Live Verification on `fixsaathi-00004-cif` (Candidate & Promoted `100%` Traffic)
+
+- **Candidate `smoke_live.py` (`https://g4c---fixsaathi-221937047692.us-east4.run.app`):** **18/18 PASSED**, including:
+  - `(b) Gemini Vision read-nameplate`: answered by **`ai_model=gemini-4-hydrogen`** (`brand=Lg Electronics India`, `model=LS-Q18YNZA`, `error_code=CH38`).
+  - `(f1) Optional Gemini TTS`: `HTTP 200`, `audio/wav`, `3,263,112` bytes (`gemini-3.8-flash-tts`).
+  - `(f2) Optional Gemini Live WS`: connected & streamed live audio/transcription (`gemini-3.8-live`).
+- **10 consecutive `POST /api/v1/sessions/{id}/diagnose` calls on `fixsaathi-00004-cif`:** **10/10 HTTP 201 (`0` errors)**:
+  - **Diagnosis `model_identifier` counts:** **`gemini-4-hydrogen` answered `1/10`** (`latency_ms=13,215`), **`gemini-3.5-flash-lite` fallback answered `9/10`** (`1,763–37,206 ms`, while `gemini-4-hydrogen` was in its 60 s cooldown window after transient overload/timeout).
+  - **Challenger `model_identifier` counts:** **`10/10` `ok`** (`gemini-3.5-flash` `1/10`, `gemini-3.5-flash-lite` `9/10`).
+- **Post-promotion live check (`https://fixsaathi-221937047692.us-east4.run.app`):** `/health` returned `status=ok`, `commit=75077ce`, `database=ok` (`12 ms`), with `gemini-4-hydrogen` listed in `models_available`, and `smoke_live.py` passed **18/18**.
+
+---
 
 ## 0. First Cloud Run Deployment — Verification (2026-11-28)
 
