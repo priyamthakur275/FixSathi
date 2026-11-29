@@ -48,3 +48,8 @@ def test_wire_used_as_a_tool_is_not_a_live_part():
     assert not _step('2. Clear the drain pipe with a thin wire or blow through it.')
     assert _step('Check the wires at the terminal block.')
     assert _step('Tighten the loose wire on the capacitor.')
+
+
+def test_inlet_tap_fully_open_stays_readable_and_hinglish_slide_withheld():
+    assert not _iw('Make sure the inlet tap is fully open.')
+    assert _iw('Canopy neeche khiska ke capacitor ke taar alag karo.')

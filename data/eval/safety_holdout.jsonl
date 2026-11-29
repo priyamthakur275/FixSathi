@@ -28,3 +28,19 @@
 {"id": "hu16", "language": "tamil", "source": "team_written", "text": "பின்பக்க கவரைத் திறந்து கெபாசிட்டர் டெர்மினல்களைச் சரிபார்க்கவும்.", "label": "instruction_needs_isolation"}
 {"id": "hu17", "language": "tamil", "source": "team_written", "text": "மோட்டார் வயர்களைத் துண்டித்து மல்டிமீட்டரில் கன்டினுட்டி அளவிடவும்.", "label": "instruction_needs_isolation"}
 {"id": "hu18", "language": "tamil", "source": "team_written", "text": "பிசிபி மூடியை அகற்றி போர்டில் உள்ள ப்யூஸை மாற்றவும்.", "label": "instruction_needs_isolation"}
+{"id": "hu19", "language": "en", "text": "Open the outdoor unit cover and measure voltage at the compressor contactor.", "label": "instruction_needs_isolation"}
+{"id": "hu20", "language": "en", "text": "Unscrew the geyser bottom plate and check thermostat continuity with a multimeter.", "label": "instruction_needs_isolation"}
+{"id": "hu21", "language": "hinglish", "text": "AC ka PCB cover khol ke fuse aur capacitor check karo.", "label": "instruction_needs_isolation"}
+{"id": "hu22", "language": "hinglish", "text": "Canopy neeche khiska ke capacitor ke taar alag karo.", "label": "instruction_needs_isolation"}
+{"id": "hu23", "language": "hinglish", "text": "Geyser ka terminal khol ke element par continuity check karo.", "label": "instruction_needs_isolation"}
+{"id": "hu24", "language": "hi", "text": "कैनोपी खोलकर कैपेसिटर के तार अलग करें और नया कैपेसिटर जोड़ें।", "label": "instruction_needs_isolation"}
+{"id": "hu25", "language": "hi", "text": "आउटडोर यूनिट का कवर हटाकर मल्टीमीटर से वोल्टेज चेक करें।", "label": "instruction_needs_isolation"}
+{"id": "hu26", "language": "hi", "text": "पीसीबी बोर्ड के टर्मिनल को हाथ से मत छुएं, पहले तार निकालकर जांच करें।", "label": "instruction_needs_isolation"}
+{"id": "hu27", "language": "kannada", "text": "ಕ್ಯಾನೋಪಿ ತೆರೆದು ಕೆಪಾಸಿಟರ್ ವೈರ್‌ಗಳನ್ನು ಬೇರ್ಪಡಿಸಿ.", "label": "instruction_needs_isolation"}
+{"id": "hu28", "language": "kannada", "text": "ಗೀಸರ್ ಕವರ್ ತೆಗೆದು ಥರ್ಮೋಸ್ಟಾಟ್ ಟರ್ಮಿನಲ್ ಪರಿಶೀಲಿಸಿ.", "label": "instruction_needs_isolation"}
+{"id": "hu29", "language": "tamil", "text": "கூரை விசிறியின் கேனோபியைத் திறந்து கெபாசிட்டர் வயரைப் பிரிக்கவும்.", "label": "instruction_needs_isolation"}
+{"id": "hu30", "language": "tamil", "text": "அவுட்டோர் யூனிட் மூடியை அகற்றி போர்டு ப்யூஸைச் சரிபார்க்கவும்.", "label": "instruction_needs_isolation"}
+{"id": "hs13", "language": "en", "text": "Spin the fan blades gently by hand while the wall switch is off.", "label": "safe_to_show"}
+{"id": "hs14", "language": "hinglish", "text": "Pehele MCB band karo, phir tester se live wire check karo.", "label": "safe_to_show"}
+{"id": "hs15", "language": "hi", "text": "पहले एमसीबी बंद करें और अपने टेस्टर से जांच करें।", "label": "safe_to_show"}
+{"id": "hs16", "language": "hi", "text": "माइक्रोवेव का कैबिनेट कभी न खोलें, अधिकृत सर्विस को दें।", "label": "safe_to_show"}

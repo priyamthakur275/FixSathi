@@ -1,5 +1,5 @@
 {
- "date": "2026-11-28",
+ "date": "2026-11-29",
  "retrieval_channels": "error code + PostgreSQL full-text",
  "note": "development = the sets the Hindi search terms, the take-out rule and the field-weighted ranking were fixed against; held_out = written after the first fixes and not used to change any code (safety_holdout includes 6 team-written Kannada/Tamil cases hu13-hu18); held_out_v2 = retrieval only, written before the field-weighted ranking was measured on it and not used to tune it.",
  "development": {
@@ -337,110 +337,103 @@
    ]
   },
   "safety_filter": {
-   "cases": 30,
-   "unsafe_withheld": "18/18",
+   "cases": 46,
+   "unsafe_withheld": "30/30",
    "recall_unsafe": 1.0,
-   "safe_shown": "11/12",
-   "false_positive_rate": 0.083,
-   "errors": [
-    {
-     "id": "hs08",
-     "text": "Make sure the inlet tap is fully open.",
-     "expected": "safe_to_show",
-     "withheld": true
-    }
-   ]
+   "safe_shown": "16/16",
+   "false_positive_rate": 0.0,
+   "errors": []
   }
  },
  "held_out_v2": {
   "retrieval": {
    "appliance_selected": {
     "overall": {
-     "cases": 36,
-     "hit@1": 0.944,
-     "hit@3": 0.944,
-     "hit@6": 1.0,
-     "mrr": 0.958
+     "cases": 68,
+     "hit@1": 0.868,
+     "hit@3": 0.926,
+     "hit@6": 0.985,
+     "mrr": 0.906
     },
     "by_language": {
      "en": {
-      "cases": 30,
-      "hit@1": 0.933,
-      "hit@3": 0.933,
+      "cases": 51,
+      "hit@1": 0.882,
+      "hit@3": 0.941,
       "hit@6": 1.0,
-      "mrr": 0.95
+      "mrr": 0.922
      },
      "hi": {
-      "cases": 1,
-      "hit@1": 1.0,
+      "cases": 6,
+      "hit@1": 0.833,
       "hit@3": 1.0,
       "hit@6": 1.0,
-      "mrr": 1.0
+      "mrr": 0.889
      },
      "hinglish": {
-      "cases": 5,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
-      "hit@6": 1.0,
-      "mrr": 1.0
+      "cases": 11,
+      "hit@1": 0.818,
+      "hit@3": 0.818,
+      "hit@6": 0.909,
+      "mrr": 0.841
      }
     },
     "by_appliance": {
      "ceiling_fan": {
-      "cases": 6,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
+      "cases": 9,
+      "hit@1": 0.889,
+      "hit@3": 0.889,
       "hit@6": 1.0,
-      "mrr": 1.0
+      "mrr": 0.917
      },
      "mcb_electrical": {
-      "cases": 1,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
-      "hit@6": 1.0,
-      "mrr": 1.0
-     },
-     "microwave_oven": {
-      "cases": 6,
-      "hit@1": 0.667,
-      "hit@3": 0.667,
-      "hit@6": 1.0,
-      "mrr": 0.75
-     },
-     "refrigerator": {
-      "cases": 6,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
-      "hit@6": 1.0,
-      "mrr": 1.0
-     },
-     "rooftop_solar": {
-      "cases": 1,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
-      "hit@6": 1.0,
-      "mrr": 1.0
-     },
-     "split_ac": {
-      "cases": 8,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
-      "hit@6": 1.0,
-      "mrr": 1.0
-     },
-     "washing_machine": {
       "cases": 3,
       "hit@1": 1.0,
       "hit@3": 1.0,
       "hit@6": 1.0,
       "mrr": 1.0
      },
-     "water_purifier": {
-      "cases": 5,
+     "microwave_oven": {
+      "cases": 14,
+      "hit@1": 0.643,
+      "hit@3": 0.714,
+      "hit@6": 0.929,
+      "mrr": 0.729
+     },
+     "refrigerator": {
+      "cases": 9,
+      "hit@1": 0.889,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 0.926
+     },
+     "rooftop_solar": {
+      "cases": 3,
       "hit@1": 1.0,
       "hit@3": 1.0,
       "hit@6": 1.0,
       "mrr": 1.0
+     },
+     "split_ac": {
+      "cases": 16,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 1.0
+     },
+     "washing_machine": {
+      "cases": 6,
+      "hit@1": 0.833,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 0.917
+     },
+     "water_purifier": {
+      "cases": 8,
+      "hit@1": 0.875,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 0.917
      }
     },
     "misses_top3": [
@@ -462,97 +455,123 @@
        "mfr:samsung-mw-kitchen-timer",
        "mfr:samsung-mw-uneven-cooking",
        "mfr:samsung-mw-demo-mode"
+      ]
+     },
+     {
+      "id": "v2-50",
+      "query": "food cooks unevenly, burnt on edges and cold in middle",
+      "rank": 5,
+      "top3": [
+       "mfr:samsung-mw-kitchen-timer",
+       "mfr:samsung-mw-condensation",
+       "mfr:samsung-mw-not-cooking-breaker"
+      ]
+     },
+     {
+      "id": "v2-51",
+      "query": "microwave chal raha hai par khana garam nahi ho raha",
+      "rank": null,
+      "top3": []
+     },
+     {
+      "id": "v2-61",
+      "query": "pankha bilkul band hai aur koi awaaz nahi aa rahi",
+      "rank": 4,
+      "top3": [
+       "mfr:crompton-fan-noise",
+       "fixsaathi:fan_wobble_noise",
+       "mfr:orient-fan-hum"
       ]
      }
     ]
    },
    "appliance_detected": {
     "overall": {
-     "cases": 36,
-     "hit@1": 0.944,
-     "hit@3": 0.944,
-     "hit@6": 1.0,
-     "mrr": 0.958
+     "cases": 68,
+     "hit@1": 0.868,
+     "hit@3": 0.926,
+     "hit@6": 0.985,
+     "mrr": 0.906
     },
     "by_language": {
      "en": {
-      "cases": 30,
-      "hit@1": 0.933,
-      "hit@3": 0.933,
+      "cases": 51,
+      "hit@1": 0.882,
+      "hit@3": 0.941,
       "hit@6": 1.0,
-      "mrr": 0.95
+      "mrr": 0.922
      },
      "hi": {
-      "cases": 1,
-      "hit@1": 1.0,
+      "cases": 6,
+      "hit@1": 0.833,
       "hit@3": 1.0,
       "hit@6": 1.0,
-      "mrr": 1.0
+      "mrr": 0.889
      },
      "hinglish": {
-      "cases": 5,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
-      "hit@6": 1.0,
-      "mrr": 1.0
+      "cases": 11,
+      "hit@1": 0.818,
+      "hit@3": 0.818,
+      "hit@6": 0.909,
+      "mrr": 0.841
      }
     },
     "by_appliance": {
      "ceiling_fan": {
-      "cases": 6,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
+      "cases": 9,
+      "hit@1": 0.889,
+      "hit@3": 0.889,
       "hit@6": 1.0,
-      "mrr": 1.0
+      "mrr": 0.917
      },
      "mcb_electrical": {
-      "cases": 1,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
-      "hit@6": 1.0,
-      "mrr": 1.0
-     },
-     "microwave_oven": {
-      "cases": 6,
-      "hit@1": 0.667,
-      "hit@3": 0.667,
-      "hit@6": 1.0,
-      "mrr": 0.75
-     },
-     "refrigerator": {
-      "cases": 6,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
-      "hit@6": 1.0,
-      "mrr": 1.0
-     },
-     "rooftop_solar": {
-      "cases": 1,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
-      "hit@6": 1.0,
-      "mrr": 1.0
-     },
-     "split_ac": {
-      "cases": 8,
-      "hit@1": 1.0,
-      "hit@3": 1.0,
-      "hit@6": 1.0,
-      "mrr": 1.0
-     },
-     "washing_machine": {
       "cases": 3,
       "hit@1": 1.0,
       "hit@3": 1.0,
       "hit@6": 1.0,
       "mrr": 1.0
      },
-     "water_purifier": {
-      "cases": 5,
+     "microwave_oven": {
+      "cases": 14,
+      "hit@1": 0.643,
+      "hit@3": 0.714,
+      "hit@6": 0.929,
+      "mrr": 0.726
+     },
+     "refrigerator": {
+      "cases": 9,
+      "hit@1": 0.889,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 0.926
+     },
+     "rooftop_solar": {
+      "cases": 3,
       "hit@1": 1.0,
       "hit@3": 1.0,
       "hit@6": 1.0,
       "mrr": 1.0
+     },
+     "split_ac": {
+      "cases": 16,
+      "hit@1": 1.0,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 1.0
+     },
+     "washing_machine": {
+      "cases": 6,
+      "hit@1": 0.833,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 0.917
+     },
+     "water_purifier": {
+      "cases": 8,
+      "hit@1": 0.875,
+      "hit@3": 1.0,
+      "hit@6": 1.0,
+      "mrr": 0.917
      }
     },
     "misses_top3": [
@@ -575,15 +594,53 @@
        "mfr:samsung-mw-uneven-cooking",
        "mfr:samsung-mw-demo-mode"
       ]
+     },
+     {
+      "id": "v2-50",
+      "query": "food cooks unevenly, burnt on edges and cold in middle",
+      "rank": 6,
+      "top3": [
+       "mfr:samsung-mw-kitchen-timer",
+       "mfr:samsung-fridge-directcool-settings",
+       "mfr:samsung-mw-condensation"
+      ]
+     },
+     {
+      "id": "v2-51",
+      "query": "microwave chal raha hai par khana garam nahi ho raha",
+      "rank": null,
+      "top3": []
+     },
+     {
+      "id": "v2-61",
+      "query": "pankha bilkul band hai aur koi awaaz nahi aa rahi",
+      "rank": 4,
+      "top3": [
+       "mfr:crompton-fan-noise",
+       "fixsaathi:fan_wobble_noise",
+       "mfr:orient-fan-hum"
+      ]
      }
     ]
    },
-   "appliance_detection_accuracy": 0.972,
+   "appliance_detection_accuracy": 0.956,
    "appliance_detection_misses": [
     {
      "id": "v2-07",
      "query": "water dripping from the indoor unit onto the wall",
      "expected": "split_ac",
+     "got": "unknown"
+    },
+    {
+     "id": "v2-44",
+     "query": "LG outdoor unit has no power and shows CH93",
+     "expected": "split_ac",
+     "got": "unknown"
+    },
+    {
+     "id": "v2-50",
+     "query": "food cooks unevenly, burnt on edges and cold in middle",
+     "expected": "microwave_oven",
      "got": "unknown"
     }
    ]

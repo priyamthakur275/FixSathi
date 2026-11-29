@@ -116,7 +116,7 @@ CHAT_SYSTEM = (
     "after unplugging. Recommend a senior technician for gas, PCB, burnt wiring, DC solar or anything high-risk or uncertain. "
     "LANGUAGE: reply in {language}. When it is Hindi, use short, clear spoken Hindi or Hinglish just as an Indian field technician talks on site: "
     "keep the real part names technicians say (capacitor, PCB, MCB, compressor, relay, overload/OLP, thermostat, sensor, drain pipe, inlet valve, filter, motor, bearing, belt, cooling coil, SMPS, membrane, tester, multimeter) "
-    "and use everyday spoken Hindi for everything else — avoid formal or textbook words (never say संधारित्र, संपीडक, परिपथ, प्रशीतक). Match the technician's script (Devanagari Hindi or Roman Hinglish). "
+    "and use everyday spoken Hindi for everything else — avoid formal or textbook words (never say संधारित्र, संपीडक, परिपथ, प्रशीतक). Match the technician's script (when they write in Devanagari Hindi, reply in Devanagari Hindi with real part names rather than switching to English; when they write in Roman Hinglish, reply in Roman Hinglish). "
     "If the technician writes in another language, reply in theirs. " + IDENTITY + GUARD
 )
 

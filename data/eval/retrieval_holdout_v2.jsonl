@@ -34,3 +34,35 @@
 {"id": "v2-34", "language": "en", "appliance": "water_purifier", "query": "Aquaguard yellow LED blinking", "relevant": ["mfr:aquaguard-classic-yellow-led"]}
 {"id": "v2-35", "language": "en", "appliance": "mcb_electrical", "query": "MCB keeps tripping whenever the geyser is switched on", "relevant": ["fixsaathi:mcb_trip"]}
 {"id": "v2-36", "language": "en", "appliance": "rooftop_solar", "query": "solar panels producing much less power than last month", "relevant": ["fixsaathi:solar_low_output"]}
+{"id": "v2-37", "language": "en", "appliance": "split_ac", "query": "LG split AC showing CH38 after relocation", "relevant": ["mfr:lg-ac-ch38"]}
+{"id": "v2-38", "language": "en", "appliance": "split_ac", "query": "bad smell coming out of Daikin AC indoor unit", "relevant": ["mfr:daikin-split-odour"]}
+{"id": "v2-39", "language": "en", "appliance": "split_ac", "query": "LG AC displays CH61 and stops on hot afternoons", "relevant": ["mfr:lg-ac-ch61"]}
+{"id": "v2-40", "language": "en", "appliance": "split_ac", "query": "LG AC showing CH10 indoor fan not spinning", "relevant": ["mfr:lg-ac-ch10"]}
+{"id": "v2-41", "language": "en", "appliance": "split_ac", "query": "LG split AC showing CH54 after electrician changed wiring", "relevant": ["mfr:lg-ac-ch54"]}
+{"id": "v2-42", "language": "hinglish", "appliance": "split_ac", "query": "Daikin AC thanda kam kar raha hai", "relevant": ["mfr:daikin-split-weak-cooling", "fixsaathi:ac_low_cooling", "mfr:samsung-ac-filter-cooling"]}
+{"id": "v2-43", "language": "hi", "appliance": "split_ac", "query": "एसी बिल्कुल ठंडा नहीं कर रहा है", "relevant": ["fixsaathi:ac_low_cooling", "mfr:daikin-split-weak-cooling", "mfr:samsung-ac-filter-cooling"]}
+{"id": "v2-44", "language": "en", "appliance": "split_ac", "query": "LG outdoor unit has no power and shows CH93", "relevant": ["mfr:lg-ac-ch93"]}
+{"id": "v2-45", "language": "en", "appliance": "microwave_oven", "query": "microwave display is blank and nothing turns on", "relevant": ["mfr:samsung-mw-no-display"]}
+{"id": "v2-46", "language": "en", "appliance": "microwave_oven", "query": "microwave stops heating before the timer finishes", "relevant": ["mfr:samsung-mw-cuts-off"]}
+{"id": "v2-47", "language": "en", "appliance": "microwave_oven", "query": "turntable plate inside microwave is noisy and sticking", "relevant": ["mfr:samsung-mw-turntable"]}
+{"id": "v2-48", "language": "en", "appliance": "microwave_oven", "query": "water droplets condensing inside microwave cavity", "relevant": ["mfr:samsung-mw-condensation"]}
+{"id": "v2-49", "language": "en", "appliance": "microwave_oven", "query": "microwave interferes with WiFi or TV signal when running", "relevant": ["mfr:samsung-mw-interference"]}
+{"id": "v2-50", "language": "en", "appliance": "microwave_oven", "query": "food cooks unevenly, burnt on edges and cold in middle", "relevant": ["mfr:samsung-mw-uneven-cooking"]}
+{"id": "v2-51", "language": "hinglish", "appliance": "microwave_oven", "query": "microwave chal raha hai par khana garam nahi ho raha", "relevant": ["mfr:samsung-mw-demo-mode", "mfr:samsung-mw-kitchen-timer", "mfr:samsung-mw-ventilation", "mfr:samsung-mw-not-cooking-breaker"]}
+{"id": "v2-52", "language": "hi", "appliance": "microwave_oven", "query": "माइक्रोवेव के अंदर चिंगारी निकल रही है", "relevant": ["mfr:samsung-mw-arcing"]}
+{"id": "v2-53", "language": "en", "appliance": "rooftop_solar", "query": "rooftop solar inverter output dropped sharply compared to last week", "relevant": ["fixsaathi:solar_low_output"]}
+{"id": "v2-54", "language": "hinglish", "appliance": "rooftop_solar", "query": "solar panel se bijli bahut kam ban rahi hai", "relevant": ["fixsaathi:solar_low_output"]}
+{"id": "v2-55", "language": "en", "appliance": "mcb_electrical", "query": "MCB trips repeatedly as soon as heavy load turns on", "relevant": ["fixsaathi:mcb_trip"]}
+{"id": "v2-56", "language": "hinglish", "appliance": "mcb_electrical", "query": "geyser on karte hi MCB trip ho jaati hai", "relevant": ["fixsaathi:mcb_trip"]}
+{"id": "v2-57", "language": "en", "appliance": "water_purifier", "query": "Aquaguard stuck in standby even after water supply came back", "relevant": ["mfr:aquaguard-royale-dry-run"]}
+{"id": "v2-58", "language": "en", "appliance": "water_purifier", "query": "water leaking from the top cover of Aquaguard purifier", "relevant": ["mfr:aquaguard-royale-leak"]}
+{"id": "v2-59", "language": "en", "appliance": "water_purifier", "query": "Kent RO giving no water at all from tap", "relevant": ["mfr:kent-sapphire-no-flow"]}
+{"id": "v2-60", "language": "en", "appliance": "ceiling_fan", "query": "ceiling fan works sometimes and stops on its own intermittently", "relevant": ["mfr:crompton-fan-loose-wiring", "mfr:crompton-fan-sudden-stop"]}
+{"id": "v2-61", "language": "hinglish", "appliance": "ceiling_fan", "query": "pankha bilkul band hai aur koi awaaz nahi aa rahi", "relevant": ["fixsaathi:fan_no_start", "mfr:crompton-fan-no-power", "mfr:crompton-fan-fuse", "mfr:orient-fan-not-working"]}
+{"id": "v2-62", "language": "hi", "appliance": "ceiling_fan", "query": "पंखा धीरे चल रहा है और भिनभिनाने की आवाज़ आ रही है", "relevant": ["fixsaathi:fan_slow_hum", "mfr:crompton-fan-slow"]}
+{"id": "v2-63", "language": "en", "appliance": "refrigerator", "query": "LG fridge shows error code DH on the display", "relevant": ["appliancedb:35"]}
+{"id": "v2-64", "language": "en", "appliance": "refrigerator", "query": "fridge display showing error code CF", "relevant": ["appliancedb:31"]}
+{"id": "v2-65", "language": "hi", "appliance": "refrigerator", "query": "फ्रिज ठंडा नहीं कर रहा है", "relevant": ["fixsaathi:fridge_not_cooling", "mfr:samsung-fridge-directcool-settings", "mfr:samsung-fridge-no-power"]}
+{"id": "v2-66", "language": "en", "appliance": "washing_machine", "query": "washer displays E01 error code", "relevant": ["appliancedb:354"]}
+{"id": "v2-67", "language": "hinglish", "appliance": "washing_machine", "query": "washing machine se paani drain nahi ho raha", "relevant": ["fixsaathi:wm_no_drain"]}
+{"id": "v2-68", "language": "hi", "appliance": "washing_machine", "query": "वॉशिंग मशीन से पानी बाहर नहीं निकल रहा", "relevant": ["fixsaathi:wm_no_drain"]}
