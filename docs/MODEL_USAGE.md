@@ -1,8 +1,10 @@
 # Measured Gemini Model Usage
 
-## 0. Primary Live Deployment — Google Cloud Run Verification (2026-11-28)
+> **Where these were measured.** Sections 0 to 2 were measured on 2026-11-27 and 2026-11-28 against the first Cloud Run deployment (project `geminisprints26blr-3820`, now retired) and a Render deployment of the same app. On 2026-11-29 the submitted commit `75077ce` was redeployed unchanged to the current live service, <https://fixsaathi-221937047692.us-east4.run.app> (Neon PostgreSQL 16). There, `/health` lists the same models as available, a cited diagnosis returned in 3.9 s, and a locked chat stream withheld its power steps. The older URLs below are kept as the record of where each number came from; they no longer answer.
 
-Measured directly against the primary live service (`https://fixsaathi-915991223959.us-east4.run.app`, Google Cloud Run `us-east4` + Cloud SQL `fixsaathi-db` using the Gemini 4 Sprints credits, revision `fixsaathi-00007-m5b`, commit `54e5adb`) across **3 consecutive unmocked runs** of `backend/scripts/smoke_live.py`:
+## 0. First Cloud Run Deployment — Verification (2026-11-28)
+
+Measured directly against the first Cloud Run service (`https://fixsaathi-915991223959.us-east4.run.app`, Google Cloud Run `us-east4` + Cloud SQL `fixsaathi-db` using the Gemini 4 Sprints credits, revision `fixsaathi-00007-m5b`, commit `54e5adb`) across **3 consecutive unmocked runs** of `backend/scripts/smoke_live.py`:
 
 | Capability | Endpoint | Model That Actually Answered | Measured Result (3/3 Runs) |
 |---|---|---|---|
@@ -14,9 +16,9 @@ Measured directly against the primary live service (`https://fixsaathi-915991223
 | Real-time voice & video (WebSocket) | `WS /api/v1/live/{id}` | `gemini-3.8-live` | **3/3 PASSED** (`session_ready`, received live `transcription` / `audio_chunk`) |
 | Knowledge embeddings | `/health` `models_available` | `gemini-embedding-2` | Configured (`VECTOR_SEARCH_MODE=auto`) and listed as available on Cloud Run `/health` |
 
-## 0b. Permanent Mirror — Render Verification (2026-11-28)
+## 0b. Render Deployment — Verification (2026-11-28)
 
-Measured directly against the permanent mirror (`https://fixsaathi-vu9s.onrender.com`, Render Docker, Singapore, PostgreSQL `fixsaathi-db`) via `backend/scripts/smoke_live.py` (3 consecutive runs earlier on 2026-11-28 + 1 verification run on commit `54e5adb`):
+Measured directly against the Render deployment (`https://fixsaathi-vu9s.onrender.com`, Render Docker, Singapore, PostgreSQL `fixsaathi-db`) via `backend/scripts/smoke_live.py` (3 consecutive runs earlier on 2026-11-28 + 1 verification run on commit `54e5adb`):
 
 | Capability | Endpoint | Model That Actually Answered | Measured Result |
 |---|---|---|---|

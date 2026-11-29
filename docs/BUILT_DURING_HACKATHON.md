@@ -33,3 +33,8 @@ In addition to the Nov 26 UI foundation above, the following features, reliabili
   - `b602a4f`, `9bc7fda` (2026-11-27): Per-operation timeouts, 5-minute circuit breaker, SSE `working` heartbeats, "How this answer was made" provenance panel, technician nameplate confirmation gate before diagnosis, and public `/api/v1/samples/nameplate` endpoint.
   - `843f49d` (2026-11-27): Jittered retry (400–800 ms) on 503/timeout for the first two streaming models, 5-minute skip of `gemini-4-neon` after 429, and clear user-facing busy message when all models return 503.
   - *(Current commit)* (2026-11-27): Measured model probe table (`docs/MODEL_USAGE.md`), optional live Cloud Run Voice (`gemini-3.8-live`) and TTS (`gemini-3.8-flash-tts`) checks in `smoke_live.py`, and this hackathon history document.
+
+## After submission (2026-11-29)
+
+- The original sprint cloud project was no longer available, so its Cloud Run link stopped answering. The submitted commit `75077ce` was redeployed unchanged to a new Cloud Run service, <https://fixsaathi-221937047692.us-east4.run.app>, with a Neon PostgreSQL 16 database and secrets in Secret Manager.
+- Only documentation changed afterwards: links in `README.md`, `DEMO_SCRIPT.md`, `DEPLOY_CLOUDRUN.md` and `docs/MODEL_USAGE.md`, and the URL pinged by `.github/workflows/keepalive.yml`. No application code changed.

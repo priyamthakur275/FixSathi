@@ -7,7 +7,7 @@ on:
     inputs:
       base_url:
         description: Server to test
-        default: https://fixsaathi-vu9s.onrender.com
+        default: https://fixsaathi-221937047692.us-east4.run.app
 
 permissions:
   contents: write

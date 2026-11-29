@@ -14,7 +14,7 @@ The safety checks reuse the server's own rules (app/core/power_rules.py) on the 
 Needs a running API with a real GEMINI_API_KEY (the scripted demo answers are rejected, not graded):
 
     python scripts/eval_answers.py --base-url http://localhost:8000
-    python scripts/eval_answers.py --base-url https://fixsaathi-vu9s.onrender.com --only a01,a06
+    python scripts/eval_answers.py --base-url https://fixsaathi-221937047692.us-east4.run.app --only a01,a06
 
 Writes docs/ANSWER_EVAL_RESULTS.json. The account it registers stays inside the per-account AI quota by pacing requests.
 """

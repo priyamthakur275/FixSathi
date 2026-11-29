@@ -4,9 +4,11 @@
 
 **An AI repair copilot for appliance technicians in India: grounded diagnosis, a safety lock enforced by the server, and voice in English, Hindi and Kannada.**
 
-[**Live app (Cloud Run)**](https://fixsaathi-915991223959.us-east4.run.app) · [**Public evaluation**](https://fixsaathi-915991223959.us-east4.run.app/evaluation) · [**Demo video (2:51)**](https://fixsaathi-915991223959.us-east4.run.app/demo.mp4) · [Permanent mirror (Render)](https://fixsaathi-vu9s.onrender.com) · [API docs](https://fixsaathi-915991223959.us-east4.run.app/docs) · [90s Demo Script](DEMO_SCRIPT.md) · [Model Usage](docs/MODEL_USAGE.md) · [Built During Hackathon](docs/BUILT_DURING_HACKATHON.md) · [Evaluation](docs/EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Cloud Run Deploy](DEPLOY_CLOUDRUN.md)
+[**Live app (Cloud Run)**](https://fixsaathi-221937047692.us-east4.run.app) · [**Public evaluation**](https://fixsaathi-221937047692.us-east4.run.app/evaluation) · [**Demo video (2:51)**](https://fixsaathi-221937047692.us-east4.run.app/demo.mp4) · [API docs](https://fixsaathi-221937047692.us-east4.run.app/docs) · [90s Demo Script](DEMO_SCRIPT.md) · [Model Usage](docs/MODEL_USAGE.md) · [Built During Hackathon](docs/BUILT_DURING_HACKATHON.md) · [Evaluation](docs/EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Cloud Run Deploy](DEPLOY_CLOUDRUN.md)
 
-> Hosted on **Google Cloud Run with Cloud SQL** using the Gemini 4 Sprints credits (`https://fixsaathi-915991223959.us-east4.run.app`), with a permanent mirror on **Render** (`https://fixsaathi-vu9s.onrender.com`).
+> **Live:** <https://fixsaathi-221937047692.us-east4.run.app>, hosted on **Google Cloud Run** (`us-east4`) with a **Neon PostgreSQL 16** database. The app runs the submitted code, commit `75077ce` (shown by `/health`); later commits change documentation only.
+>
+> **To test:** open the link, choose **New here? Create an account**, and sign up with any email and a password of at least 8 characters (no email verification). The first request after a quiet period can take a few seconds while the server starts.
 
 ![React](https://img.shields.io/badge/React_19-TypeScript-3178C6?logo=react&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-PostgreSQL-009688?logo=fastapi&logoColor=white)
@@ -124,7 +126,7 @@ flowchart TD
 
 ## Built with Google (Proven Usage)
 
-Only models and services verified with real unmocked calls on the primary live deployment (`https://fixsaathi-915991223959.us-east4.run.app`, hosted on Google Cloud Run with Cloud SQL using the Gemini 4 Sprints credits, 3/3 consecutive `smoke_live.py` passes on 2026-11-28) and the permanent Render mirror (`https://fixsaathi-vu9s.onrender.com`) are claimed below (full probe history in [docs/MODEL_USAGE.md](docs/MODEL_USAGE.md)).
+Only models and services verified with real unmocked calls are claimed below. The figures come from 3/3 consecutive `smoke_live.py` passes on 2026-11-28 against the first Cloud Run deployment and a Render deployment of the same app (full probe history in [docs/MODEL_USAGE.md](docs/MODEL_USAGE.md)). The current live app runs the same code; on 2026-11-29 its `/health` listed the same models as available, a diagnosis returned cited faults in 3.9 s, and a locked chat request had its power steps withheld.
 
 | Role | Proven Model / Service | Verified Live Behavior |
 |---|---|---|
@@ -152,6 +154,7 @@ Summarised directly from `git log` on branch `antigravity-v2` (full commit-by-co
   - **Live Vision, streaming, evaluation & Hindi polish (`56d8218`, `69bf163`, `172e124`, `4f86d5e`, `0dbadc3`, `a36f75f`, `2e91987`, `a8b0443`):** Gemini Vision nameplate & error-display reader with technician verification, server-screened SSE chat streaming (`StreamScreener`), public `/evaluation` page, expected-readings reference cards, spoken Hindi technician vocabulary, and unmocked `smoke_live.py`.
   - **Cloud Run + Cloud SQL sprint deployment & stage reliability (`9dca899`, `f63e18a`, `8980e92`, `e2e608d`, `b602a4f`, `843f49d`, `6e23167`):** Single-container `Dockerfile`, Google Cloud Run + Cloud SQL deployment, per-op timeouts, 5-minute circuit breaker, SSE `working` heartbeats, "How this answer was made" provenance panel, 503 jittered retries, and 429 skip.
   - **Permanent Render mirror & submission polish (`c6196df` → HEAD):** Configured `render.yaml` as the permanent mirror on `gemini-3.5-flash-lite`, kept Google Cloud Run (`us-east4`, `--min-instances 1`) updated as the primary live link, added the **Red-Team Challenger** + 36-query evaluation (`challenger_holdout_v2`), **Customer Safety Receipt** (`/receipt/<id>` + QR), unknown-script fail-closed safety rules, Gemini TTS narration on the 2:51 demo video, and verified end-to-end smoke passes on both Cloud Run and Render.
+- **After submission (Nov 29, 2026):** the same commit `75077ce` was redeployed to a new Cloud Run service with a Neon PostgreSQL database, because the original sprint cloud project was no longer available. No application code changed; this README and the deployment docs were updated to the new link.
 
 ## Engineering
 
@@ -159,7 +162,7 @@ Summarised directly from `git log` on branch `antigravity-v2` (full commit-by-co
 - **Frontend:** React 19, TypeScript, Vite, Tailwind 4, Framer Motion, Recharts. Mobile-first, works on a phone browser. Archivo at two widths (expanded for headings and figures); red and green are kept for power state only, and the safety panel draws the breaker the technician has switched off. A command palette (Ctrl K / Cmd K) reaches every page and past repair, and the team dashboard refreshes itself every minute. Checked with axe-core: no WCAG 2 AA violations on the main screens in either theme (the wordmark logo excepted).
 - **Tests:** 527 automated tests: 426 backend tests run the real Alembic migrations on PostgreSQL with Gemini replaced by a deterministic fake, and 101 frontend tests (Vitest, Testing Library). Plus the offline evaluation and the live smoke script (`backend/scripts/smoke_live.py`).
 - **Data pipeline:** `scripts/process_datasets.py` normalises the sources into one schema with licence and verification status per record; `scripts/dataset_quality_report.py` reports coverage. See [docs/DATASET_ARCHITECTURE.md](docs/DATASET_ARCHITECTURE.md).
-- **Deployment:** one single-origin Docker service ([`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml)) hosted on **Google Cloud Run** and **Cloud SQL for PostgreSQL 16** (`https://fixsaathi-915991223959.us-east4.run.app`, `us-east4`, `--min-instances 1`, [`DEPLOY_CLOUDRUN.md`](DEPLOY_CLOUDRUN.md)) using the Gemini 4 Sprints credits, with a permanent mirror on **Render** (`https://fixsaathi-vu9s.onrender.com`, auto-deploying from `antigravity-v2`).
+- **Deployment:** one single-origin Docker service ([`Dockerfile`](Dockerfile), [`render.yaml`](render.yaml)) hosted on **Google Cloud Run** (`https://fixsaathi-221937047692.us-east4.run.app`, `us-east4`) with a **Neon PostgreSQL 16** database and secrets in Google Secret Manager ([`DEPLOY_CLOUDRUN.md`](DEPLOY_CLOUDRUN.md)). The same image also runs on Render from [`render.yaml`](render.yaml).
 
 ```
 frontend/   React app
@@ -208,8 +211,7 @@ cd ../frontend && npm test && npm run build && npm run lint
 - **Small pilot only.** Seven technicians tried it once on a fault of their choice and were reached through personal contacts. It has not yet been used day to day on paid jobs.
 - **The safety statements are the technician's word.** FixSaathi cannot measure voltage or verify isolation, and the app and reports say so.
 - **The knowledge base is small** (377 records, two-thirds of them washing-machine error codes). Answers outside it are marked as not grounded.
-- **Free-plan cold start.** Render's free web plan sleeps after 15 idle minutes; waking it takes up to ~50 seconds (`.github/workflows/keepalive.yml` pings `/health` every 4 minutes to keep it awake).
-- **Database expiry date.** The current live database (`fixsaathi-db`) runs on Render's free PostgreSQL tier, which expires about 30 days after creation (around **2026-12-28** unless upgraded or pointed to an external PostgreSQL host such as Neon via `DATABASE_URL`).
+- **Cold start.** The Cloud Run service scales to zero when idle, and the free Neon database pauses its compute, so the first request after a quiet period can take a few seconds. `.github/workflows/keepalive.yml` pings `/health` every 4 minutes to keep it warm.
 - **Model availability & language script quirks.** `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-hydrogen`, and `gemini-decision-1` are not relied on (see [docs/MODEL_USAGE.md](docs/MODEL_USAGE.md)), and Devanagari Hindi prompts can occasionally receive a Roman Hinglish reply depending on model output. Safety screening reads English, Hinglish and Devanagari Hindi; text in other scripts (Kannada, Tamil...) is treated as power-sensitive and withheld while the power is locked, and for those languages the AI answers in English until isolation is recorded.
 - **No live-testing mode, by design.** Some checks (running current with a clamp meter, PCB voltages) need the supply on. FixSaathi does not guide work on live circuits; it tells the technician what the reading should be checked against and leaves live work to their training and judgement.
 

@@ -1,6 +1,7 @@
 name: keepalive
 
-# Render's free plan puts the service to sleep after 15 minutes without traffic, and waking it takes 30-50 seconds.
+# The live Cloud Run service scales to zero when idle and its free Neon database pauses, so the first request after a quiet
+# period is slow. Pinging /health keeps both warm.
 # GitHub starts scheduled workflows late or skips them, so a 5-minute schedule alone ran only a few times a day.
 # Instead each run stays up for about 5 hours and pings every 4 minutes; runs start every 5 hours and overlap a little.
 on:
@@ -21,6 +22,6 @@ jobs:
         run: |
           end=$(( $(date +%s) + 330*60 ))
           while [ "$(date +%s)" -lt "$end" ]; do
-            curl -fsS --max-time 90 -o /dev/null -w "%{http_code} %{time_total}s\n" https://fixsaathi-vu9s.onrender.com/health || echo "ping failed"
+            curl -fsS --max-time 90 -o /dev/null -w "%{http_code} %{time_total}s\n" https://fixsaathi-221937047692.us-east4.run.app/health || echo "ping failed"
             sleep 240
           done
