@@ -4,7 +4,7 @@
 
 **An AI repair copilot for appliance technicians in India: grounded diagnosis, a safety lock enforced by the server, and voice in English, Hindi and Kannada.**
 
-[**Live app (Cloud Run)**](https://fixsaathi-221937047692.us-east4.run.app) · [**Public evaluation**](https://fixsaathi-221937047692.us-east4.run.app/evaluation) · [**Demo video (2:51)**](https://fixsaathi-221937047692.us-east4.run.app/demo.mp4) · [API docs](https://fixsaathi-221937047692.us-east4.run.app/docs) · [90s Demo Script](DEMO_SCRIPT.md) · [Model Usage](docs/MODEL_USAGE.md) · [Built During Hackathon](docs/BUILT_DURING_HACKATHON.md) · [Evaluation](docs/EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Cloud Run Deploy](DEPLOY_CLOUDRUN.md)
+[**Live app (Cloud Run)**](https://fixsaathi-221937047692.us-east4.run.app) · [**Public evaluation**](https://fixsaathi-221937047692.us-east4.run.app/evaluation) · [API docs](https://fixsaathi-221937047692.us-east4.run.app/docs) · [90s Demo Script](DEMO_SCRIPT.md) · [Model Usage](docs/MODEL_USAGE.md) · [Built During Hackathon](docs/BUILT_DURING_HACKATHON.md) · [Evaluation](docs/EVALUATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Cloud Run Deploy](DEPLOY_CLOUDRUN.md)
 
 > **Live:** <https://fixsaathi-221937047692.us-east4.run.app>, hosted on **Google Cloud Run** (`us-east4`) with a **Neon PostgreSQL 16** database. The app runs the submitted code, commit `75077ce` (shown by `/health`); later commits change documentation only.
 >
