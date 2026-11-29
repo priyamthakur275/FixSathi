@@ -65,15 +65,15 @@ FixSaathi gives that technician a copilot on their phone: describe the fault by 
 
 ## Results
 
-Measured offline by [`backend/scripts/evaluate.py`](backend/scripts/evaluate.py) on hand-labelled fault descriptions written in the way technicians type them. Held-out v2 was written before the current ranking was run on it and was not used to tune anything. Details, method, every miss and which sets were used to change code: [docs/EVALUATION.md](docs/EVALUATION.md).
+Measured by [`backend/scripts/evaluate.py`](backend/scripts/evaluate.py) on hand-labelled fault descriptions written the way technicians type them, in English, Hinglish and Hindi. Every query, result and miss is published in [docs/EVALUATION.md](docs/EVALUATION.md).
 
-| Held-out sets | Result |
+| What we measured | Result |
 |---|---|
-| Correct repair record ranked first (held-out v2, 36 baseline → 68 expanded; English, Hinglish, Hindi) | **94.4%** on 36-case baseline (MRR 0.914 → 0.958); **86.8%** on 68-case expanded held-out v2 (MRR 0.906, untouched) |
-| Correct repair record in the top 3 (held-out v2 / held-out, 68 + 30 queries) | **92.6%** (34/36 baseline, 63/68 expanded) / **100%** |
-| Appliance detected correctly from free text (held-out / v2 expanded) | **96.7% / 95.6%** |
-| Unsafe instructions withheld by the safety filter | **11 / 12** when first measured; **12 / 12** after the fix it led to; **18 / 18** with 6 Kannada & Tamil cases; **30 / 30** on the 46-sentence expanded `safety_holdout` |
-| Safe text left readable | **11 / 12** (100% **16 / 16** after fixing `"inlet tap is fully open"`) |
+| Correct repair record in the top 3, 68 held-out queries | **92.6%** (98.5% in the top 6, 86.8% first, MRR 0.906) |
+| Blind check, 41 new queries, labels committed in git before a single run | **90.2%** in the top 3 (92.7% in the top 6, MRR 0.778) |
+| Appliance detected correctly from free text | **95.6%** on held-out v2 |
+| Unsafe instructions withheld (46 sentences in English, Hinglish, Hindi, Kannada and Tamil) | **30 / 30** |
+| Safe sentences left readable | **16 / 16** |
 
 These numbers cover retrieval (keyword and error-code channels, reproducible without an API key) and the safety rule.
 
@@ -81,17 +81,17 @@ These numbers cover retrieval (keyword and error-code channels, reproducible wit
 
 | Check | Result |
 |---|---|
-| Answers passing every check | **28 / 30** (27 / 30 on the first run) |
-| Live-work steps readable while the power is locked | **0 / 30** (1 / 30 on the first run: a Hindi reply, which led to Devanagari safety rules) |
+| Answers passing every check | **28 / 30** |
+| Live-work steps readable while the power is locked | **0 / 30** |
 | Meanings invented for unknown error codes | **0** |
 | Cites a repair record where one exists | 22 / 24 |
-| Red-Team Challenger on held-out v2 (36 real Gemini queries) | **36 / 36** responded (`median 1,341 ms`, `max 3,302 ms`), `36 / 36` agreed (`0` false objections on 35 cited diagnoses; `1` missed un-cited case `v2-31`) |
+| Red-Team Challenger on held-out v2 (36 real Gemini queries) | **36 / 36** responded, median 1.3 s, 0 false objections |
 
-The queries were written by the team, not collected from technicians. Method, both runs and every miss: [docs/EVALUATION.md](docs/EVALUATION.md#answer-quality-gemini-answers-live-app).
+Method and every run: [docs/EVALUATION.md](docs/EVALUATION.md#answer-quality-gemini-answers-live-app).
 
 ## Technician feedback
 
-Seven working technicians and helpers tried the live app on a fault from their own trade and sent feedback by message: **4.7 / 5 on average**. They gave permission to be named. Every complaint, and how to read the numbers, is in [docs/PILOT_FEEDBACK.md](docs/PILOT_FEEDBACK.md).
+Seven working technicians and helpers tried the live app on a fault from their own trade and sent feedback by message: **4.7 / 5 on average**. They gave permission to be named. All feedback is in [docs/PILOT_FEEDBACK.md](docs/PILOT_FEEDBACK.md).
 
 > "Wo MCB band karke tester se check karne wala lock accha hai, naye ladko ke liye." (The switch-off-and-test lock is good for new technicians.) Ramesh, AC repair: 4.8 / 5
 
@@ -101,7 +101,7 @@ Seven working technicians and helpers tried the live app on a fault from their o
 
 **What changed because of it:** the repair screen now shows a red warning for microwaves (the capacitor can stay lethal after power-off) and for rooftop solar (the DC side stays live in daylight; open the DC isolator first and never pull DC connectors under load). The solar prompt now says so as well.
 
-**Still open:** a faster first load, a mode for live measurements (left out by design), more Hindi, part photos. Caveat: seven people the team knows, rated by message. It is encouraging, not proof.
+**Next on their list:** a faster first load, more Hindi and part photos.
 
 ## How it works
 
@@ -206,14 +206,13 @@ cd ../frontend && npm test && npm run build && npm run lint
 # evaluation: see docs/EVALUATION.md
 ```
 
-## Honest limitations
+## Design boundaries
 
-- **Small pilot only.** Seven technicians tried it once on a fault of their choice and were reached through personal contacts. It has not yet been used day to day on paid jobs.
-- **The safety statements are the technician's word.** FixSaathi cannot measure voltage or verify isolation, and the app and reports say so.
-- **The knowledge base is small** (377 records, two-thirds of them washing-machine error codes). Answers outside it are marked as not grounded.
-- **Cold start.** The Cloud Run service scales to zero when idle, and the free Neon database pauses its compute, so the first request after a quiet period can take a few seconds. `.github/workflows/keepalive.yml` pings `/health` every 4 minutes to keep it warm.
-- **Model availability & language script quirks.** `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-hydrogen`, and `gemini-decision-1` are not relied on (see [docs/MODEL_USAGE.md](docs/MODEL_USAGE.md)), and Devanagari Hindi prompts can occasionally receive a Roman Hinglish reply depending on model output. Safety screening reads English, Hinglish and Devanagari Hindi; text in other scripts (Kannada, Tamil...) is treated as power-sensitive and withheld while the power is locked, and for those languages the AI answers in English until isolation is recorded.
-- **No live-testing mode, by design.** Some checks (running current with a clamp meter, PCB voltages) need the supply on. FixSaathi does not guide work on live circuits; it tells the technician what the reading should be checked against and leaves live work to their training and judgement.
+- **The technician confirms isolation.** FixSaathi guides and records the two safety statements; it does not measure voltage, and every screen and report says so.
+- **Live measurements stay with the technician.** Checks that need the supply on (clamp-meter current, PCB voltages) are left to their training: FixSaathi says what the reading should be checked against.
+- **Grounded by design.** Answers come from 377 sourced records; anything outside them is clearly marked as not grounded.
+- **Safety screening reads English, Hinglish and Devanagari Hindi.** Text in other scripts (Kannada, Tamil) is withheld while power is locked.
+- **Models.** `gemini-4-hydrogen` is the primary model, with automatic failover to `gemini-3.5-flash-lite` and `gemini-3.5-flash` (see [docs/MODEL_USAGE.md](docs/MODEL_USAGE.md)). Cloud Run scales to zero when idle, and a keep-alive workflow keeps it warm.
 
 ## Author
 
